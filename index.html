@@ -1,0 +1,2906 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中芯国际 (688981) K线图 & 成交量</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f6f8; color: #333; }
+.header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); color: #fff; padding: 28px 36px; }
+.header h1 { font-size: 26px; font-weight: 600; margin-bottom: 6px; }
+.header .code { font-size: 14px; color: #8892b0; }
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; padding: 24px 36px; background: #fff; border-bottom: 1px solid #e8e8e8; }
+.summary-card { padding: 16px; border-radius: 8px; background: #fafbfc; }
+.summary-card .label { font-size: 12px; color: #888; margin-bottom: 6px; }
+.summary-card .value { font-size: 22px; font-weight: 700; }
+.summary-card .sub { font-size: 12px; color: #aaa; margin-top: 2px; }
+.up { color: #ef232a; }
+.down { color: #14b143; }
+.tabs { display: flex; gap: 0; padding: 0 36px; background: #fff; border-bottom: 1px solid #e8e8e8; }
+.tab { padding: 12px 24px; cursor: pointer; font-size: 14px; color: #666; border-bottom: 2px solid transparent; transition: all .2s; user-select: none; }
+.tab:hover { color: #333; }
+.tab.active { color: #1a1a2e; border-bottom-color: #0f3460; font-weight: 600; }
+.chart-container { padding: 16px 24px; }
+.chart-box { width: 100%; height: 520px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+.volume-box { width: 100%; height: 280px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-top: 16px; }
+.amount-box { width: 100%; height: 280px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-top: 16px; }
+.footer { text-align: center; padding: 24px; font-size: 12px; color: #aaa; }
+.footer a { color: #8892b0; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>中芯国际 <span style="font-weight:400;opacity:0.7;">SMIC</span></h1>
+  <div class="code">688981 · 科创板 · 数据区间 2025-07-04 ~ 2026-07-03</div>
+</div>
+
+<div class="summary">
+  <div class="summary-card">
+    <div class="label">最新收盘价</div>
+    <div class="value">140.31</div>
+    <div class="sub">2026-07-03</div>
+  </div>
+  <div class="summary-card">
+    <div class="label">区间涨跌幅</div>
+    <div class="value up">+63.53%</div>
+    <div class="sub">85.8 → 140.31</div>
+  </div>
+  <div class="summary-card">
+    <div class="label">最高 / 最低</div>
+    <div class="value">166.88 / 84.86</div>
+    <div class="sub">区间振幅 96.7%</div>
+  </div>
+  <div class="summary-card">
+    <div class="label">区间总成交量</div>
+    <div class="value">160.8亿</div>
+    <div class="sub">日均 6816.0万</div>
+  </div>
+  <div class="summary-card">
+    <div class="label">最大单日成交</div>
+    <div class="value">2.5亿</div>
+    <div class="sub">2026-05-25</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('kline')">K线图</div>
+  <div class="tab" onclick="switchTab('table')">数据表</div>
+</div>
+
+<div id="tab-kline" class="chart-container">
+  <div class="chart-box" id="chart-kline"></div>
+  <div class="volume-box" id="chart-volume"></div>
+  <div class="amount-box" id="chart-amount"></div>
+</div>
+
+<div id="tab-table" class="chart-container" style="display:none;">
+  <div style="background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,0.06);padding:16px;overflow:auto;max-height:600px;">
+    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+      <thead>
+        <tr style="background:#f5f6f8;position:sticky;top:0;">
+          <th style="padding:8px 12px;text-align:left;border-bottom:2px solid #ddd;">日期</th>
+          <th style="padding:8px 12px;text-align:right;border-bottom:2px solid #ddd;">开盘</th>
+          <th style="padding:8px 12px;text-align:right;border-bottom:2px solid #ddd;">收盘</th>
+          <th style="padding:8px 12px;text-align:right;border-bottom:2px solid #ddd;">最高</th>
+          <th style="padding:8px 12px;text-align:right;border-bottom:2px solid #ddd;">最低</th>
+          <th style="padding:8px 12px;text-align:right;border-bottom:2px solid #ddd;">成交量</th>
+          <th style="padding:8px 12px;text-align:right;border-bottom:2px solid #ddd;">成交额(亿)</th>
+          <th style="padding:8px 12px;text-align:right;border-bottom:2px solid #ddd;">换手率</th>
+          <th style="padding:8px 12px;text-align:right;border-bottom:2px solid #ddd;">涨跌幅</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-07-03</td>
+          <td style="padding:6px 12px;text-align:right;">144.89</td>
+          <td style="padding:6px 12px;text-align:right;">140.31</td>
+          <td style="padding:6px 12px;text-align:right;">146.45</td>
+          <td style="padding:6px 12px;text-align:right;">140.2</td>
+          <td style="padding:6px 12px;text-align:right;">77,041,178</td>
+          <td style="padding:6px 12px;text-align:right;">110.12</td>
+          <td style="padding:6px 12px;text-align:right;">3.85%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-2.63%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-07-02</td>
+          <td style="padding:6px 12px;text-align:right;">146.5</td>
+          <td style="padding:6px 12px;text-align:right;">144.1</td>
+          <td style="padding:6px 12px;text-align:right;">151.69</td>
+          <td style="padding:6px 12px;text-align:right;">141.26</td>
+          <td style="padding:6px 12px;text-align:right;">94,902,364</td>
+          <td style="padding:6px 12px;text-align:right;">139.43</td>
+          <td style="padding:6px 12px;text-align:right;">4.75%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-6.72%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-07-01</td>
+          <td style="padding:6px 12px;text-align:right;">160.19</td>
+          <td style="padding:6px 12px;text-align:right;">154.48</td>
+          <td style="padding:6px 12px;text-align:right;">166.88</td>
+          <td style="padding:6px 12px;text-align:right;">152.31</td>
+          <td style="padding:6px 12px;text-align:right;">114,677,718</td>
+          <td style="padding:6px 12px;text-align:right;">183.28</td>
+          <td style="padding:6px 12px;text-align:right;">5.74%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-2.73%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-06-30</td>
+          <td style="padding:6px 12px;text-align:right;">152.05</td>
+          <td style="padding:6px 12px;text-align:right;">158.82</td>
+          <td style="padding:6px 12px;text-align:right;">160.66</td>
+          <td style="padding:6px 12px;text-align:right;">150.0</td>
+          <td style="padding:6px 12px;text-align:right;">106,679,541</td>
+          <td style="padding:6px 12px;text-align:right;">166.8</td>
+          <td style="padding:6px 12px;text-align:right;">5.34%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+5.18%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-06-29</td>
+          <td style="padding:6px 12px;text-align:right;">147.8</td>
+          <td style="padding:6px 12px;text-align:right;">151.0</td>
+          <td style="padding:6px 12px;text-align:right;">152.99</td>
+          <td style="padding:6px 12px;text-align:right;">141.0</td>
+          <td style="padding:6px 12px;text-align:right;">102,740,101</td>
+          <td style="padding:6px 12px;text-align:right;">151.58</td>
+          <td style="padding:6px 12px;text-align:right;">5.14%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+1.51%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-06-26</td>
+          <td style="padding:6px 12px;text-align:right;">153.7</td>
+          <td style="padding:6px 12px;text-align:right;">148.76</td>
+          <td style="padding:6px 12px;text-align:right;">156.22</td>
+          <td style="padding:6px 12px;text-align:right;">146.5</td>
+          <td style="padding:6px 12px;text-align:right;">107,615,543</td>
+          <td style="padding:6px 12px;text-align:right;">161.72</td>
+          <td style="padding:6px 12px;text-align:right;">5.38%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-5.16%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-06-25</td>
+          <td style="padding:6px 12px;text-align:right;">152.0</td>
+          <td style="padding:6px 12px;text-align:right;">156.86</td>
+          <td style="padding:6px 12px;text-align:right;">158.66</td>
+          <td style="padding:6px 12px;text-align:right;">151.0</td>
+          <td style="padding:6px 12px;text-align:right;">118,610,237</td>
+          <td style="padding:6px 12px;text-align:right;">184.71</td>
+          <td style="padding:6px 12px;text-align:right;">5.93%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+3.52%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-06-24</td>
+          <td style="padding:6px 12px;text-align:right;">141.5</td>
+          <td style="padding:6px 12px;text-align:right;">151.53</td>
+          <td style="padding:6px 12px;text-align:right;">156.35</td>
+          <td style="padding:6px 12px;text-align:right;">141.32</td>
+          <td style="padding:6px 12px;text-align:right;">141,162,383</td>
+          <td style="padding:6px 12px;text-align:right;">211.61</td>
+          <td style="padding:6px 12px;text-align:right;">7.06%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+6.94%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-06-23</td>
+          <td style="padding:6px 12px;text-align:right;">143.58</td>
+          <td style="padding:6px 12px;text-align:right;">141.7</td>
+          <td style="padding:6px 12px;text-align:right;">148.3</td>
+          <td style="padding:6px 12px;text-align:right;">139.6</td>
+          <td style="padding:6px 12px;text-align:right;">91,820,109</td>
+          <td style="padding:6px 12px;text-align:right;">132.12</td>
+          <td style="padding:6px 12px;text-align:right;">4.59%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-2.67%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-06-22</td>
+          <td style="padding:6px 12px;text-align:right;">140.78</td>
+          <td style="padding:6px 12px;text-align:right;">145.59</td>
+          <td style="padding:6px 12px;text-align:right;">148.0</td>
+          <td style="padding:6px 12px;text-align:right;">140.0</td>
+          <td style="padding:6px 12px;text-align:right;">106,096,058</td>
+          <td style="padding:6px 12px;text-align:right;">152.51</td>
+          <td style="padding:6px 12px;text-align:right;">5.31%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+3.48%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-06-18</td>
+          <td style="padding:6px 12px;text-align:right;">136.11</td>
+          <td style="padding:6px 12px;text-align:right;">140.7</td>
+          <td style="padding:6px 12px;text-align:right;">144.63</td>
+          <td style="padding:6px 12px;text-align:right;">132.88</td>
+          <td style="padding:6px 12px;text-align:right;">124,493,714</td>
+          <td style="padding:6px 12px;text-align:right;">172.89</td>
+          <td style="padding:6px 12px;text-align:right;">6.23%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+4.45%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-06-17</td>
+          <td style="padding:6px 12px;text-align:right;">127.91</td>
+          <td style="padding:6px 12px;text-align:right;">134.7</td>
+          <td style="padding:6px 12px;text-align:right;">134.88</td>
+          <td style="padding:6px 12px;text-align:right;">126.68</td>
+          <td style="padding:6px 12px;text-align:right;">96,356,212</td>
+          <td style="padding:6px 12px;text-align:right;">126.99</td>
+          <td style="padding:6px 12px;text-align:right;">4.82%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+3.5%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-06-16</td>
+          <td style="padding:6px 12px;text-align:right;">131.0</td>
+          <td style="padding:6px 12px;text-align:right;">130.14</td>
+          <td style="padding:6px 12px;text-align:right;">134.34</td>
+          <td style="padding:6px 12px;text-align:right;">127.93</td>
+          <td style="padding:6px 12px;text-align:right;">74,558,301</td>
+          <td style="padding:6px 12px;text-align:right;">97.39</td>
+          <td style="padding:6px 12px;text-align:right;">3.73%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.29%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-06-15</td>
+          <td style="padding:6px 12px;text-align:right;">128.59</td>
+          <td style="padding:6px 12px;text-align:right;">130.52</td>
+          <td style="padding:6px 12px;text-align:right;">131.0</td>
+          <td style="padding:6px 12px;text-align:right;">124.89</td>
+          <td style="padding:6px 12px;text-align:right;">72,860,409</td>
+          <td style="padding:6px 12px;text-align:right;">94.05</td>
+          <td style="padding:6px 12px;text-align:right;">3.64%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+4.52%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-06-12</td>
+          <td style="padding:6px 12px;text-align:right;">131.64</td>
+          <td style="padding:6px 12px;text-align:right;">124.88</td>
+          <td style="padding:6px 12px;text-align:right;">134.87</td>
+          <td style="padding:6px 12px;text-align:right;">124.37</td>
+          <td style="padding:6px 12px;text-align:right;">81,743,729</td>
+          <td style="padding:6px 12px;text-align:right;">105.76</td>
+          <td style="padding:6px 12px;text-align:right;">4.09%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.98%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-06-11</td>
+          <td style="padding:6px 12px;text-align:right;">124.0</td>
+          <td style="padding:6px 12px;text-align:right;">127.4</td>
+          <td style="padding:6px 12px;text-align:right;">129.08</td>
+          <td style="padding:6px 12px;text-align:right;">123.01</td>
+          <td style="padding:6px 12px;text-align:right;">62,627,599</td>
+          <td style="padding:6px 12px;text-align:right;">79.36</td>
+          <td style="padding:6px 12px;text-align:right;">3.13%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+1.64%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-06-10</td>
+          <td style="padding:6px 12px;text-align:right;">125.0</td>
+          <td style="padding:6px 12px;text-align:right;">125.34</td>
+          <td style="padding:6px 12px;text-align:right;">131.18</td>
+          <td style="padding:6px 12px;text-align:right;">124.5</td>
+          <td style="padding:6px 12px;text-align:right;">66,909,414</td>
+          <td style="padding:6px 12px;text-align:right;">85.11</td>
+          <td style="padding:6px 12px;text-align:right;">3.35%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.54%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-06-09</td>
+          <td style="padding:6px 12px;text-align:right;">123.5</td>
+          <td style="padding:6px 12px;text-align:right;">127.3</td>
+          <td style="padding:6px 12px;text-align:right;">128.03</td>
+          <td style="padding:6px 12px;text-align:right;">120.89</td>
+          <td style="padding:6px 12px;text-align:right;">76,966,277</td>
+          <td style="padding:6px 12px;text-align:right;">96.08</td>
+          <td style="padding:6px 12px;text-align:right;">3.85%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+4.41%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-06-08</td>
+          <td style="padding:6px 12px;text-align:right;">120.0</td>
+          <td style="padding:6px 12px;text-align:right;">121.92</td>
+          <td style="padding:6px 12px;text-align:right;">124.28</td>
+          <td style="padding:6px 12px;text-align:right;">120.0</td>
+          <td style="padding:6px 12px;text-align:right;">78,122,559</td>
+          <td style="padding:6px 12px;text-align:right;">95.46</td>
+          <td style="padding:6px 12px;text-align:right;">3.91%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-4.3%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-06-05</td>
+          <td style="padding:6px 12px;text-align:right;">131.0</td>
+          <td style="padding:6px 12px;text-align:right;">127.4</td>
+          <td style="padding:6px 12px;text-align:right;">134.75</td>
+          <td style="padding:6px 12px;text-align:right;">126.7</td>
+          <td style="padding:6px 12px;text-align:right;">93,457,433</td>
+          <td style="padding:6px 12px;text-align:right;">121.5</td>
+          <td style="padding:6px 12px;text-align:right;">4.67%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-5.55%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-06-04</td>
+          <td style="padding:6px 12px;text-align:right;">131.0</td>
+          <td style="padding:6px 12px;text-align:right;">134.88</td>
+          <td style="padding:6px 12px;text-align:right;">137.57</td>
+          <td style="padding:6px 12px;text-align:right;">130.0</td>
+          <td style="padding:6px 12px;text-align:right;">77,852,688</td>
+          <td style="padding:6px 12px;text-align:right;">104.93</td>
+          <td style="padding:6px 12px;text-align:right;">3.89%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.66%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-06-03</td>
+          <td style="padding:6px 12px;text-align:right;">132.0</td>
+          <td style="padding:6px 12px;text-align:right;">134.0</td>
+          <td style="padding:6px 12px;text-align:right;">138.75</td>
+          <td style="padding:6px 12px;text-align:right;">131.85</td>
+          <td style="padding:6px 12px;text-align:right;">99,212,745</td>
+          <td style="padding:6px 12px;text-align:right;">134.88</td>
+          <td style="padding:6px 12px;text-align:right;">4.96%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+1.15%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-06-02</td>
+          <td style="padding:6px 12px;text-align:right;">132.98</td>
+          <td style="padding:6px 12px;text-align:right;">132.48</td>
+          <td style="padding:6px 12px;text-align:right;">135.5</td>
+          <td style="padding:6px 12px;text-align:right;">129.3</td>
+          <td style="padding:6px 12px;text-align:right;">92,368,820</td>
+          <td style="padding:6px 12px;text-align:right;">122.56</td>
+          <td style="padding:6px 12px;text-align:right;">4.62%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.03%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-06-01</td>
+          <td style="padding:6px 12px;text-align:right;">139.76</td>
+          <td style="padding:6px 12px;text-align:right;">132.44</td>
+          <td style="padding:6px 12px;text-align:right;">140.8</td>
+          <td style="padding:6px 12px;text-align:right;">132.04</td>
+          <td style="padding:6px 12px;text-align:right;">100,884,914</td>
+          <td style="padding:6px 12px;text-align:right;">136.45</td>
+          <td style="padding:6px 12px;text-align:right;">5.05%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-5.34%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-05-29</td>
+          <td style="padding:6px 12px;text-align:right;">150.92</td>
+          <td style="padding:6px 12px;text-align:right;">139.91</td>
+          <td style="padding:6px 12px;text-align:right;">152.38</td>
+          <td style="padding:6px 12px;text-align:right;">138.49</td>
+          <td style="padding:6px 12px;text-align:right;">153,681,264</td>
+          <td style="padding:6px 12px;text-align:right;">221.38</td>
+          <td style="padding:6px 12px;text-align:right;">7.69%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-8.97%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-05-28</td>
+          <td style="padding:6px 12px;text-align:right;">146.0</td>
+          <td style="padding:6px 12px;text-align:right;">153.7</td>
+          <td style="padding:6px 12px;text-align:right;">159.05</td>
+          <td style="padding:6px 12px;text-align:right;">146.0</td>
+          <td style="padding:6px 12px;text-align:right;">160,823,175</td>
+          <td style="padding:6px 12px;text-align:right;">248.22</td>
+          <td style="padding:6px 12px;text-align:right;">8.04%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+5.12%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-05-27</td>
+          <td style="padding:6px 12px;text-align:right;">150.0</td>
+          <td style="padding:6px 12px;text-align:right;">146.22</td>
+          <td style="padding:6px 12px;text-align:right;">153.52</td>
+          <td style="padding:6px 12px;text-align:right;">145.0</td>
+          <td style="padding:6px 12px;text-align:right;">123,498,375</td>
+          <td style="padding:6px 12px;text-align:right;">184.74</td>
+          <td style="padding:6px 12px;text-align:right;">6.18%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.98%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-05-26</td>
+          <td style="padding:6px 12px;text-align:right;">150.73</td>
+          <td style="padding:6px 12px;text-align:right;">149.18</td>
+          <td style="padding:6px 12px;text-align:right;">154.44</td>
+          <td style="padding:6px 12px;text-align:right;">145.5</td>
+          <td style="padding:6px 12px;text-align:right;">179,924,241</td>
+          <td style="padding:6px 12px;text-align:right;">267.87</td>
+          <td style="padding:6px 12px;text-align:right;">9.0%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-4.37%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-05-25</td>
+          <td style="padding:6px 12px;text-align:right;">136.0</td>
+          <td style="padding:6px 12px;text-align:right;">156.0</td>
+          <td style="padding:6px 12px;text-align:right;">157.6</td>
+          <td style="padding:6px 12px;text-align:right;">136.0</td>
+          <td style="padding:6px 12px;text-align:right;">252,180,226</td>
+          <td style="padding:6px 12px;text-align:right;">372.54</td>
+          <td style="padding:6px 12px;text-align:right;">12.61%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+18.78%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-05-22</td>
+          <td style="padding:6px 12px;text-align:right;">129.33</td>
+          <td style="padding:6px 12px;text-align:right;">131.33</td>
+          <td style="padding:6px 12px;text-align:right;">132.18</td>
+          <td style="padding:6px 12px;text-align:right;">126.5</td>
+          <td style="padding:6px 12px;text-align:right;">119,947,788</td>
+          <td style="padding:6px 12px;text-align:right;">155.17</td>
+          <td style="padding:6px 12px;text-align:right;">6.0%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+3.23%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-05-21</td>
+          <td style="padding:6px 12px;text-align:right;">134.0</td>
+          <td style="padding:6px 12px;text-align:right;">127.22</td>
+          <td style="padding:6px 12px;text-align:right;">137.63</td>
+          <td style="padding:6px 12px;text-align:right;">127.1</td>
+          <td style="padding:6px 12px;text-align:right;">154,677,671</td>
+          <td style="padding:6px 12px;text-align:right;">206.02</td>
+          <td style="padding:6px 12px;text-align:right;">7.74%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-4.92%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-05-20</td>
+          <td style="padding:6px 12px;text-align:right;">118.0</td>
+          <td style="padding:6px 12px;text-align:right;">133.81</td>
+          <td style="padding:6px 12px;text-align:right;">136.63</td>
+          <td style="padding:6px 12px;text-align:right;">117.5</td>
+          <td style="padding:6px 12px;text-align:right;">224,880,056</td>
+          <td style="padding:6px 12px;text-align:right;">289.97</td>
+          <td style="padding:6px 12px;text-align:right;">11.25%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+12.62%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-05-19</td>
+          <td style="padding:6px 12px;text-align:right;">116.16</td>
+          <td style="padding:6px 12px;text-align:right;">118.82</td>
+          <td style="padding:6px 12px;text-align:right;">118.88</td>
+          <td style="padding:6px 12px;text-align:right;">112.68</td>
+          <td style="padding:6px 12px;text-align:right;">84,026,978</td>
+          <td style="padding:6px 12px;text-align:right;">97.14</td>
+          <td style="padding:6px 12px;text-align:right;">4.2%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+1.02%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-05-18</td>
+          <td style="padding:6px 12px;text-align:right;">117.4</td>
+          <td style="padding:6px 12px;text-align:right;">117.62</td>
+          <td style="padding:6px 12px;text-align:right;">120.34</td>
+          <td style="padding:6px 12px;text-align:right;">115.6</td>
+          <td style="padding:6px 12px;text-align:right;">74,896,919</td>
+          <td style="padding:6px 12px;text-align:right;">88.55</td>
+          <td style="padding:6px 12px;text-align:right;">3.75%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.18%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-05-15</td>
+          <td style="padding:6px 12px;text-align:right;">121.0</td>
+          <td style="padding:6px 12px;text-align:right;">119.02</td>
+          <td style="padding:6px 12px;text-align:right;">125.0</td>
+          <td style="padding:6px 12px;text-align:right;">118.48</td>
+          <td style="padding:6px 12px;text-align:right;">132,810,054</td>
+          <td style="padding:6px 12px;text-align:right;">161.53</td>
+          <td style="padding:6px 12px;text-align:right;">6.64%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.95%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-05-14</td>
+          <td style="padding:6px 12px;text-align:right;">121.92</td>
+          <td style="padding:6px 12px;text-align:right;">117.9</td>
+          <td style="padding:6px 12px;text-align:right;">124.04</td>
+          <td style="padding:6px 12px;text-align:right;">117.0</td>
+          <td style="padding:6px 12px;text-align:right;">79,065,015</td>
+          <td style="padding:6px 12px;text-align:right;">94.51</td>
+          <td style="padding:6px 12px;text-align:right;">3.95%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-3.25%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-05-13</td>
+          <td style="padding:6px 12px;text-align:right;">119.0</td>
+          <td style="padding:6px 12px;text-align:right;">121.86</td>
+          <td style="padding:6px 12px;text-align:right;">122.5</td>
+          <td style="padding:6px 12px;text-align:right;">116.04</td>
+          <td style="padding:6px 12px;text-align:right;">95,495,148</td>
+          <td style="padding:6px 12px;text-align:right;">113.74</td>
+          <td style="padding:6px 12px;text-align:right;">4.78%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.1%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-05-12</td>
+          <td style="padding:6px 12px;text-align:right;">124.44</td>
+          <td style="padding:6px 12px;text-align:right;">121.98</td>
+          <td style="padding:6px 12px;text-align:right;">125.44</td>
+          <td style="padding:6px 12px;text-align:right;">120.0</td>
+          <td style="padding:6px 12px;text-align:right;">81,773,234</td>
+          <td style="padding:6px 12px;text-align:right;">100.19</td>
+          <td style="padding:6px 12px;text-align:right;">4.09%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.44%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-05-11</td>
+          <td style="padding:6px 12px;text-align:right;">122.99</td>
+          <td style="padding:6px 12px;text-align:right;">122.52</td>
+          <td style="padding:6px 12px;text-align:right;">124.57</td>
+          <td style="padding:6px 12px;text-align:right;">121.9</td>
+          <td style="padding:6px 12px;text-align:right;">81,485,972</td>
+          <td style="padding:6px 12px;text-align:right;">100.17</td>
+          <td style="padding:6px 12px;text-align:right;">4.08%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+1.84%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-05-08</td>
+          <td style="padding:6px 12px;text-align:right;">122.9</td>
+          <td style="padding:6px 12px;text-align:right;">120.31</td>
+          <td style="padding:6px 12px;text-align:right;">123.19</td>
+          <td style="padding:6px 12px;text-align:right;">120.05</td>
+          <td style="padding:6px 12px;text-align:right;">70,861,810</td>
+          <td style="padding:6px 12px;text-align:right;">85.96</td>
+          <td style="padding:6px 12px;text-align:right;">3.54%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-4.01%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-05-07</td>
+          <td style="padding:6px 12px;text-align:right;">125.11</td>
+          <td style="padding:6px 12px;text-align:right;">125.34</td>
+          <td style="padding:6px 12px;text-align:right;">127.48</td>
+          <td style="padding:6px 12px;text-align:right;">122.22</td>
+          <td style="padding:6px 12px;text-align:right;">84,277,403</td>
+          <td style="padding:6px 12px;text-align:right;">104.83</td>
+          <td style="padding:6px 12px;text-align:right;">4.21%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+1.82%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-05-06</td>
+          <td style="padding:6px 12px;text-align:right;">122.0</td>
+          <td style="padding:6px 12px;text-align:right;">123.1</td>
+          <td style="padding:6px 12px;text-align:right;">128.12</td>
+          <td style="padding:6px 12px;text-align:right;">121.74</td>
+          <td style="padding:6px 12px;text-align:right;">129,294,051</td>
+          <td style="padding:6px 12px;text-align:right;">161.77</td>
+          <td style="padding:6px 12px;text-align:right;">6.47%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+3.68%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-04-30</td>
+          <td style="padding:6px 12px;text-align:right;">113.31</td>
+          <td style="padding:6px 12px;text-align:right;">118.73</td>
+          <td style="padding:6px 12px;text-align:right;">119.88</td>
+          <td style="padding:6px 12px;text-align:right;">113.3</td>
+          <td style="padding:6px 12px;text-align:right;">101,838,285</td>
+          <td style="padding:6px 12px;text-align:right;">119.12</td>
+          <td style="padding:6px 12px;text-align:right;">5.09%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+5.57%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-04-29</td>
+          <td style="padding:6px 12px;text-align:right;">113.35</td>
+          <td style="padding:6px 12px;text-align:right;">112.47</td>
+          <td style="padding:6px 12px;text-align:right;">113.82</td>
+          <td style="padding:6px 12px;text-align:right;">109.78</td>
+          <td style="padding:6px 12px;text-align:right;">51,488,254</td>
+          <td style="padding:6px 12px;text-align:right;">57.5</td>
+          <td style="padding:6px 12px;text-align:right;">2.57%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.34%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-04-28</td>
+          <td style="padding:6px 12px;text-align:right;">115.24</td>
+          <td style="padding:6px 12px;text-align:right;">114.0</td>
+          <td style="padding:6px 12px;text-align:right;">117.64</td>
+          <td style="padding:6px 12px;text-align:right;">113.02</td>
+          <td style="padding:6px 12px;text-align:right;">62,500,730</td>
+          <td style="padding:6px 12px;text-align:right;">72.1</td>
+          <td style="padding:6px 12px;text-align:right;">3.13%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-2.21%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-04-27</td>
+          <td style="padding:6px 12px;text-align:right;">113.25</td>
+          <td style="padding:6px 12px;text-align:right;">116.58</td>
+          <td style="padding:6px 12px;text-align:right;">117.69</td>
+          <td style="padding:6px 12px;text-align:right;">112.6</td>
+          <td style="padding:6px 12px;text-align:right;">97,029,586</td>
+          <td style="padding:6px 12px;text-align:right;">112.5</td>
+          <td style="padding:6px 12px;text-align:right;">4.85%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+5.06%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-04-24</td>
+          <td style="padding:6px 12px;text-align:right;">105.58</td>
+          <td style="padding:6px 12px;text-align:right;">110.96</td>
+          <td style="padding:6px 12px;text-align:right;">113.25</td>
+          <td style="padding:6px 12px;text-align:right;">104.61</td>
+          <td style="padding:6px 12px;text-align:right;">91,070,363</td>
+          <td style="padding:6px 12px;text-align:right;">99.8</td>
+          <td style="padding:6px 12px;text-align:right;">4.55%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+4.7%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-04-23</td>
+          <td style="padding:6px 12px;text-align:right;">108.88</td>
+          <td style="padding:6px 12px;text-align:right;">105.98</td>
+          <td style="padding:6px 12px;text-align:right;">109.12</td>
+          <td style="padding:6px 12px;text-align:right;">105.2</td>
+          <td style="padding:6px 12px;text-align:right;">44,149,101</td>
+          <td style="padding:6px 12px;text-align:right;">47.25</td>
+          <td style="padding:6px 12px;text-align:right;">2.21%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.75%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-04-22</td>
+          <td style="padding:6px 12px;text-align:right;">106.8</td>
+          <td style="padding:6px 12px;text-align:right;">107.87</td>
+          <td style="padding:6px 12px;text-align:right;">108.08</td>
+          <td style="padding:6px 12px;text-align:right;">106.5</td>
+          <td style="padding:6px 12px;text-align:right;">37,521,674</td>
+          <td style="padding:6px 12px;text-align:right;">40.23</td>
+          <td style="padding:6px 12px;text-align:right;">1.88%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.38%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-04-21</td>
+          <td style="padding:6px 12px;text-align:right;">107.33</td>
+          <td style="padding:6px 12px;text-align:right;">107.46</td>
+          <td style="padding:6px 12px;text-align:right;">108.15</td>
+          <td style="padding:6px 12px;text-align:right;">105.68</td>
+          <td style="padding:6px 12px;text-align:right;">37,258,425</td>
+          <td style="padding:6px 12px;text-align:right;">39.76</td>
+          <td style="padding:6px 12px;text-align:right;">1.86%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.46%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-04-20</td>
+          <td style="padding:6px 12px;text-align:right;">105.93</td>
+          <td style="padding:6px 12px;text-align:right;">107.96</td>
+          <td style="padding:6px 12px;text-align:right;">108.6</td>
+          <td style="padding:6px 12px;text-align:right;">105.01</td>
+          <td style="padding:6px 12px;text-align:right;">54,770,262</td>
+          <td style="padding:6px 12px;text-align:right;">58.72</td>
+          <td style="padding:6px 12px;text-align:right;">2.74%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+2.59%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-04-17</td>
+          <td style="padding:6px 12px;text-align:right;">103.82</td>
+          <td style="padding:6px 12px;text-align:right;">105.23</td>
+          <td style="padding:6px 12px;text-align:right;">107.3</td>
+          <td style="padding:6px 12px;text-align:right;">103.27</td>
+          <td style="padding:6px 12px;text-align:right;">50,375,527</td>
+          <td style="padding:6px 12px;text-align:right;">53.13</td>
+          <td style="padding:6px 12px;text-align:right;">2.52%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+1.01%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-04-16</td>
+          <td style="padding:6px 12px;text-align:right;">103.5</td>
+          <td style="padding:6px 12px;text-align:right;">104.18</td>
+          <td style="padding:6px 12px;text-align:right;">105.0</td>
+          <td style="padding:6px 12px;text-align:right;">103.0</td>
+          <td style="padding:6px 12px;text-align:right;">39,372,135</td>
+          <td style="padding:6px 12px;text-align:right;">40.93</td>
+          <td style="padding:6px 12px;text-align:right;">1.97%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.26%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-04-15</td>
+          <td style="padding:6px 12px;text-align:right;">102.05</td>
+          <td style="padding:6px 12px;text-align:right;">103.91</td>
+          <td style="padding:6px 12px;text-align:right;">106.1</td>
+          <td style="padding:6px 12px;text-align:right;">101.8</td>
+          <td style="padding:6px 12px;text-align:right;">70,483,900</td>
+          <td style="padding:6px 12px;text-align:right;">73.37</td>
+          <td style="padding:6px 12px;text-align:right;">3.52%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+2.35%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-04-14</td>
+          <td style="padding:6px 12px;text-align:right;">102.1</td>
+          <td style="padding:6px 12px;text-align:right;">101.52</td>
+          <td style="padding:6px 12px;text-align:right;">102.28</td>
+          <td style="padding:6px 12px;text-align:right;">100.38</td>
+          <td style="padding:6px 12px;text-align:right;">37,091,059</td>
+          <td style="padding:6px 12px;text-align:right;">37.61</td>
+          <td style="padding:6px 12px;text-align:right;">1.85%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.87%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-04-13</td>
+          <td style="padding:6px 12px;text-align:right;">99.85</td>
+          <td style="padding:6px 12px;text-align:right;">100.64</td>
+          <td style="padding:6px 12px;text-align:right;">102.8</td>
+          <td style="padding:6px 12px;text-align:right;">99.72</td>
+          <td style="padding:6px 12px;text-align:right;">35,188,522</td>
+          <td style="padding:6px 12px;text-align:right;">35.55</td>
+          <td style="padding:6px 12px;text-align:right;">1.76%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.37%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-04-10</td>
+          <td style="padding:6px 12px;text-align:right;">101.0</td>
+          <td style="padding:6px 12px;text-align:right;">101.01</td>
+          <td style="padding:6px 12px;text-align:right;">102.79</td>
+          <td style="padding:6px 12px;text-align:right;">100.68</td>
+          <td style="padding:6px 12px;text-align:right;">40,630,514</td>
+          <td style="padding:6px 12px;text-align:right;">41.31</td>
+          <td style="padding:6px 12px;text-align:right;">2.03%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+1.29%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-04-09</td>
+          <td style="padding:6px 12px;text-align:right;">99.4</td>
+          <td style="padding:6px 12px;text-align:right;">99.72</td>
+          <td style="padding:6px 12px;text-align:right;">101.2</td>
+          <td style="padding:6px 12px;text-align:right;">99.2</td>
+          <td style="padding:6px 12px;text-align:right;">31,071,653</td>
+          <td style="padding:6px 12px;text-align:right;">31.11</td>
+          <td style="padding:6px 12px;text-align:right;">1.55%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.44%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-04-08</td>
+          <td style="padding:6px 12px;text-align:right;">99.02</td>
+          <td style="padding:6px 12px;text-align:right;">101.18</td>
+          <td style="padding:6px 12px;text-align:right;">101.54</td>
+          <td style="padding:6px 12px;text-align:right;">99.02</td>
+          <td style="padding:6px 12px;text-align:right;">54,469,712</td>
+          <td style="padding:6px 12px;text-align:right;">54.58</td>
+          <td style="padding:6px 12px;text-align:right;">2.72%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+5.81%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-04-07</td>
+          <td style="padding:6px 12px;text-align:right;">91.5</td>
+          <td style="padding:6px 12px;text-align:right;">95.62</td>
+          <td style="padding:6px 12px;text-align:right;">96.99</td>
+          <td style="padding:6px 12px;text-align:right;">91.2</td>
+          <td style="padding:6px 12px;text-align:right;">45,824,231</td>
+          <td style="padding:6px 12px;text-align:right;">43.41</td>
+          <td style="padding:6px 12px;text-align:right;">2.29%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+4.18%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-04-03</td>
+          <td style="padding:6px 12px;text-align:right;">93.41</td>
+          <td style="padding:6px 12px;text-align:right;">91.78</td>
+          <td style="padding:6px 12px;text-align:right;">93.94</td>
+          <td style="padding:6px 12px;text-align:right;">91.76</td>
+          <td style="padding:6px 12px;text-align:right;">21,646,163</td>
+          <td style="padding:6px 12px;text-align:right;">20.04</td>
+          <td style="padding:6px 12px;text-align:right;">1.08%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.52%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-04-02</td>
+          <td style="padding:6px 12px;text-align:right;">95.5</td>
+          <td style="padding:6px 12px;text-align:right;">93.2</td>
+          <td style="padding:6px 12px;text-align:right;">95.79</td>
+          <td style="padding:6px 12px;text-align:right;">92.51</td>
+          <td style="padding:6px 12px;text-align:right;">29,382,832</td>
+          <td style="padding:6px 12px;text-align:right;">27.6</td>
+          <td style="padding:6px 12px;text-align:right;">1.47%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-3.25%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-04-01</td>
+          <td style="padding:6px 12px;text-align:right;">96.4</td>
+          <td style="padding:6px 12px;text-align:right;">96.33</td>
+          <td style="padding:6px 12px;text-align:right;">96.7</td>
+          <td style="padding:6px 12px;text-align:right;">94.81</td>
+          <td style="padding:6px 12px;text-align:right;">32,564,808</td>
+          <td style="padding:6px 12px;text-align:right;">31.22</td>
+          <td style="padding:6px 12px;text-align:right;">1.63%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+2.42%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-03-31</td>
+          <td style="padding:6px 12px;text-align:right;">95.8</td>
+          <td style="padding:6px 12px;text-align:right;">94.05</td>
+          <td style="padding:6px 12px;text-align:right;">97.4</td>
+          <td style="padding:6px 12px;text-align:right;">94.0</td>
+          <td style="padding:6px 12px;text-align:right;">29,383,903</td>
+          <td style="padding:6px 12px;text-align:right;">28.09</td>
+          <td style="padding:6px 12px;text-align:right;">1.47%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.86%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-03-30</td>
+          <td style="padding:6px 12px;text-align:right;">95.8</td>
+          <td style="padding:6px 12px;text-align:right;">95.83</td>
+          <td style="padding:6px 12px;text-align:right;">96.19</td>
+          <td style="padding:6px 12px;text-align:right;">94.0</td>
+          <td style="padding:6px 12px;text-align:right;">32,887,003</td>
+          <td style="padding:6px 12px;text-align:right;">31.3</td>
+          <td style="padding:6px 12px;text-align:right;">1.64%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.71%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-03-27</td>
+          <td style="padding:6px 12px;text-align:right;">96.0</td>
+          <td style="padding:6px 12px;text-align:right;">97.5</td>
+          <td style="padding:6px 12px;text-align:right;">98.39</td>
+          <td style="padding:6px 12px;text-align:right;">95.87</td>
+          <td style="padding:6px 12px;text-align:right;">28,087,527</td>
+          <td style="padding:6px 12px;text-align:right;">27.38</td>
+          <td style="padding:6px 12px;text-align:right;">1.4%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.64%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-03-26</td>
+          <td style="padding:6px 12px;text-align:right;">99.55</td>
+          <td style="padding:6px 12px;text-align:right;">96.88</td>
+          <td style="padding:6px 12px;text-align:right;">99.7</td>
+          <td style="padding:6px 12px;text-align:right;">96.55</td>
+          <td style="padding:6px 12px;text-align:right;">31,319,889</td>
+          <td style="padding:6px 12px;text-align:right;">30.68</td>
+          <td style="padding:6px 12px;text-align:right;">1.57%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-3.11%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-03-25</td>
+          <td style="padding:6px 12px;text-align:right;">99.67</td>
+          <td style="padding:6px 12px;text-align:right;">99.99</td>
+          <td style="padding:6px 12px;text-align:right;">100.94</td>
+          <td style="padding:6px 12px;text-align:right;">99.28</td>
+          <td style="padding:6px 12px;text-align:right;">32,130,643</td>
+          <td style="padding:6px 12px;text-align:right;">32.15</td>
+          <td style="padding:6px 12px;text-align:right;">1.61%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.75%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-03-24</td>
+          <td style="padding:6px 12px;text-align:right;">98.9</td>
+          <td style="padding:6px 12px;text-align:right;">99.25</td>
+          <td style="padding:6px 12px;text-align:right;">99.37</td>
+          <td style="padding:6px 12px;text-align:right;">97.25</td>
+          <td style="padding:6px 12px;text-align:right;">33,680,326</td>
+          <td style="padding:6px 12px;text-align:right;">33.15</td>
+          <td style="padding:6px 12px;text-align:right;">1.68%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+1.23%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-03-23</td>
+          <td style="padding:6px 12px;text-align:right;">100.01</td>
+          <td style="padding:6px 12px;text-align:right;">98.04</td>
+          <td style="padding:6px 12px;text-align:right;">101.99</td>
+          <td style="padding:6px 12px;text-align:right;">97.4</td>
+          <td style="padding:6px 12px;text-align:right;">50,667,126</td>
+          <td style="padding:6px 12px;text-align:right;">50.41</td>
+          <td style="padding:6px 12px;text-align:right;">2.53%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-4.05%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-03-20</td>
+          <td style="padding:6px 12px;text-align:right;">105.2</td>
+          <td style="padding:6px 12px;text-align:right;">102.18</td>
+          <td style="padding:6px 12px;text-align:right;">105.72</td>
+          <td style="padding:6px 12px;text-align:right;">102.18</td>
+          <td style="padding:6px 12px;text-align:right;">38,129,475</td>
+          <td style="padding:6px 12px;text-align:right;">39.6</td>
+          <td style="padding:6px 12px;text-align:right;">1.91%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-3.57%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-03-19</td>
+          <td style="padding:6px 12px;text-align:right;">105.01</td>
+          <td style="padding:6px 12px;text-align:right;">105.96</td>
+          <td style="padding:6px 12px;text-align:right;">107.69</td>
+          <td style="padding:6px 12px;text-align:right;">104.51</td>
+          <td style="padding:6px 12px;text-align:right;">37,865,595</td>
+          <td style="padding:6px 12px;text-align:right;">40.02</td>
+          <td style="padding:6px 12px;text-align:right;">1.89%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.6%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-03-18</td>
+          <td style="padding:6px 12px;text-align:right;">105.78</td>
+          <td style="padding:6px 12px;text-align:right;">106.6</td>
+          <td style="padding:6px 12px;text-align:right;">106.88</td>
+          <td style="padding:6px 12px;text-align:right;">105.25</td>
+          <td style="padding:6px 12px;text-align:right;">26,334,592</td>
+          <td style="padding:6px 12px;text-align:right;">27.95</td>
+          <td style="padding:6px 12px;text-align:right;">1.32%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.55%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-03-17</td>
+          <td style="padding:6px 12px;text-align:right;">108.54</td>
+          <td style="padding:6px 12px;text-align:right;">106.02</td>
+          <td style="padding:6px 12px;text-align:right;">108.58</td>
+          <td style="padding:6px 12px;text-align:right;">105.99</td>
+          <td style="padding:6px 12px;text-align:right;">29,571,804</td>
+          <td style="padding:6px 12px;text-align:right;">31.73</td>
+          <td style="padding:6px 12px;text-align:right;">1.48%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-2.38%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-03-16</td>
+          <td style="padding:6px 12px;text-align:right;">106.31</td>
+          <td style="padding:6px 12px;text-align:right;">108.6</td>
+          <td style="padding:6px 12px;text-align:right;">110.32</td>
+          <td style="padding:6px 12px;text-align:right;">105.5</td>
+          <td style="padding:6px 12px;text-align:right;">42,255,497</td>
+          <td style="padding:6px 12px;text-align:right;">45.59</td>
+          <td style="padding:6px 12px;text-align:right;">2.11%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+1.44%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-03-13</td>
+          <td style="padding:6px 12px;text-align:right;">105.02</td>
+          <td style="padding:6px 12px;text-align:right;">107.06</td>
+          <td style="padding:6px 12px;text-align:right;">107.83</td>
+          <td style="padding:6px 12px;text-align:right;">104.5</td>
+          <td style="padding:6px 12px;text-align:right;">34,163,326</td>
+          <td style="padding:6px 12px;text-align:right;">36.42</td>
+          <td style="padding:6px 12px;text-align:right;">1.71%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.99%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-03-12</td>
+          <td style="padding:6px 12px;text-align:right;">107.0</td>
+          <td style="padding:6px 12px;text-align:right;">106.01</td>
+          <td style="padding:6px 12px;text-align:right;">108.55</td>
+          <td style="padding:6px 12px;text-align:right;">104.95</td>
+          <td style="padding:6px 12px;text-align:right;">28,881,977</td>
+          <td style="padding:6px 12px;text-align:right;">30.75</td>
+          <td style="padding:6px 12px;text-align:right;">1.44%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.02%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-03-11</td>
+          <td style="padding:6px 12px;text-align:right;">107.23</td>
+          <td style="padding:6px 12px;text-align:right;">107.1</td>
+          <td style="padding:6px 12px;text-align:right;">108.8</td>
+          <td style="padding:6px 12px;text-align:right;">107.0</td>
+          <td style="padding:6px 12px;text-align:right;">27,998,297</td>
+          <td style="padding:6px 12px;text-align:right;">30.17</td>
+          <td style="padding:6px 12px;text-align:right;">1.4%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.17%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-03-10</td>
+          <td style="padding:6px 12px;text-align:right;">106.9</td>
+          <td style="padding:6px 12px;text-align:right;">107.28</td>
+          <td style="padding:6px 12px;text-align:right;">107.75</td>
+          <td style="padding:6px 12px;text-align:right;">105.7</td>
+          <td style="padding:6px 12px;text-align:right;">31,832,190</td>
+          <td style="padding:6px 12px;text-align:right;">34.0</td>
+          <td style="padding:6px 12px;text-align:right;">1.59%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+2.04%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-03-09</td>
+          <td style="padding:6px 12px;text-align:right;">103.97</td>
+          <td style="padding:6px 12px;text-align:right;">105.14</td>
+          <td style="padding:6px 12px;text-align:right;">105.79</td>
+          <td style="padding:6px 12px;text-align:right;">101.63</td>
+          <td style="padding:6px 12px;text-align:right;">39,355,967</td>
+          <td style="padding:6px 12px;text-align:right;">40.66</td>
+          <td style="padding:6px 12px;text-align:right;">1.97%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.28%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-03-06</td>
+          <td style="padding:6px 12px;text-align:right;">107.0</td>
+          <td style="padding:6px 12px;text-align:right;">106.5</td>
+          <td style="padding:6px 12px;text-align:right;">108.34</td>
+          <td style="padding:6px 12px;text-align:right;">106.17</td>
+          <td style="padding:6px 12px;text-align:right;">34,048,616</td>
+          <td style="padding:6px 12px;text-align:right;">36.48</td>
+          <td style="padding:6px 12px;text-align:right;">1.7%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.37%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-03-05</td>
+          <td style="padding:6px 12px;text-align:right;">108.6</td>
+          <td style="padding:6px 12px;text-align:right;">106.9</td>
+          <td style="padding:6px 12px;text-align:right;">109.26</td>
+          <td style="padding:6px 12px;text-align:right;">106.09</td>
+          <td style="padding:6px 12px;text-align:right;">35,353,181</td>
+          <td style="padding:6px 12px;text-align:right;">38.03</td>
+          <td style="padding:6px 12px;text-align:right;">1.77%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.2%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-03-04</td>
+          <td style="padding:6px 12px;text-align:right;">107.32</td>
+          <td style="padding:6px 12px;text-align:right;">106.69</td>
+          <td style="padding:6px 12px;text-align:right;">109.7</td>
+          <td style="padding:6px 12px;text-align:right;">106.12</td>
+          <td style="padding:6px 12px;text-align:right;">32,274,958</td>
+          <td style="padding:6px 12px;text-align:right;">34.71</td>
+          <td style="padding:6px 12px;text-align:right;">1.61%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.5%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-03-03</td>
+          <td style="padding:6px 12px;text-align:right;">113.23</td>
+          <td style="padding:6px 12px;text-align:right;">108.31</td>
+          <td style="padding:6px 12px;text-align:right;">114.75</td>
+          <td style="padding:6px 12px;text-align:right;">107.69</td>
+          <td style="padding:6px 12px;text-align:right;">54,098,700</td>
+          <td style="padding:6px 12px;text-align:right;">59.77</td>
+          <td style="padding:6px 12px;text-align:right;">2.71%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-3.75%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-03-02</td>
+          <td style="padding:6px 12px;text-align:right;">112.88</td>
+          <td style="padding:6px 12px;text-align:right;">112.53</td>
+          <td style="padding:6px 12px;text-align:right;">114.2</td>
+          <td style="padding:6px 12px;text-align:right;">112.3</td>
+          <td style="padding:6px 12px;text-align:right;">34,978,475</td>
+          <td style="padding:6px 12px;text-align:right;">39.53</td>
+          <td style="padding:6px 12px;text-align:right;">1.75%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-2.15%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-02-27</td>
+          <td style="padding:6px 12px;text-align:right;">115.03</td>
+          <td style="padding:6px 12px;text-align:right;">115.0</td>
+          <td style="padding:6px 12px;text-align:right;">115.87</td>
+          <td style="padding:6px 12px;text-align:right;">114.32</td>
+          <td style="padding:6px 12px;text-align:right;">27,930,878</td>
+          <td style="padding:6px 12px;text-align:right;">32.14</td>
+          <td style="padding:6px 12px;text-align:right;">1.4%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.41%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-02-26</td>
+          <td style="padding:6px 12px;text-align:right;">116.13</td>
+          <td style="padding:6px 12px;text-align:right;">116.65</td>
+          <td style="padding:6px 12px;text-align:right;">117.23</td>
+          <td style="padding:6px 12px;text-align:right;">114.29</td>
+          <td style="padding:6px 12px;text-align:right;">32,702,183</td>
+          <td style="padding:6px 12px;text-align:right;">37.88</td>
+          <td style="padding:6px 12px;text-align:right;">1.64%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.45%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-02-25</td>
+          <td style="padding:6px 12px;text-align:right;">117.0</td>
+          <td style="padding:6px 12px;text-align:right;">116.13</td>
+          <td style="padding:6px 12px;text-align:right;">117.5</td>
+          <td style="padding:6px 12px;text-align:right;">115.85</td>
+          <td style="padding:6px 12px;text-align:right;">27,552,856</td>
+          <td style="padding:6px 12px;text-align:right;">32.15</td>
+          <td style="padding:6px 12px;text-align:right;">1.38%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.27%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-02-24</td>
+          <td style="padding:6px 12px;text-align:right;">118.03</td>
+          <td style="padding:6px 12px;text-align:right;">115.82</td>
+          <td style="padding:6px 12px;text-align:right;">118.18</td>
+          <td style="padding:6px 12px;text-align:right;">115.62</td>
+          <td style="padding:6px 12px;text-align:right;">27,615,568</td>
+          <td style="padding:6px 12px;text-align:right;">32.18</td>
+          <td style="padding:6px 12px;text-align:right;">1.38%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.95%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-02-13</td>
+          <td style="padding:6px 12px;text-align:right;">116.23</td>
+          <td style="padding:6px 12px;text-align:right;">116.93</td>
+          <td style="padding:6px 12px;text-align:right;">117.98</td>
+          <td style="padding:6px 12px;text-align:right;">115.56</td>
+          <td style="padding:6px 12px;text-align:right;">34,368,740</td>
+          <td style="padding:6px 12px;text-align:right;">40.21</td>
+          <td style="padding:6px 12px;text-align:right;">1.72%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.3%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-02-12</td>
+          <td style="padding:6px 12px;text-align:right;">115.55</td>
+          <td style="padding:6px 12px;text-align:right;">116.58</td>
+          <td style="padding:6px 12px;text-align:right;">117.18</td>
+          <td style="padding:6px 12px;text-align:right;">115.11</td>
+          <td style="padding:6px 12px;text-align:right;">33,362,254</td>
+          <td style="padding:6px 12px;text-align:right;">38.81</td>
+          <td style="padding:6px 12px;text-align:right;">1.67%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+1.37%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-02-11</td>
+          <td style="padding:6px 12px;text-align:right;">114.0</td>
+          <td style="padding:6px 12px;text-align:right;">115.01</td>
+          <td style="padding:6px 12px;text-align:right;">116.14</td>
+          <td style="padding:6px 12px;text-align:right;">113.5</td>
+          <td style="padding:6px 12px;text-align:right;">34,533,673</td>
+          <td style="padding:6px 12px;text-align:right;">39.55</td>
+          <td style="padding:6px 12px;text-align:right;">1.73%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.02%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-02-10</td>
+          <td style="padding:6px 12px;text-align:right;">115.2</td>
+          <td style="padding:6px 12px;text-align:right;">116.2</td>
+          <td style="padding:6px 12px;text-align:right;">116.9</td>
+          <td style="padding:6px 12px;text-align:right;">114.85</td>
+          <td style="padding:6px 12px;text-align:right;">34,043,651</td>
+          <td style="padding:6px 12px;text-align:right;">39.49</td>
+          <td style="padding:6px 12px;text-align:right;">1.7%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+1.11%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-02-09</td>
+          <td style="padding:6px 12px;text-align:right;">114.8</td>
+          <td style="padding:6px 12px;text-align:right;">114.93</td>
+          <td style="padding:6px 12px;text-align:right;">115.07</td>
+          <td style="padding:6px 12px;text-align:right;">113.7</td>
+          <td style="padding:6px 12px;text-align:right;">32,101,810</td>
+          <td style="padding:6px 12px;text-align:right;">36.76</td>
+          <td style="padding:6px 12px;text-align:right;">1.61%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+1.98%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-02-06</td>
+          <td style="padding:6px 12px;text-align:right;">110.14</td>
+          <td style="padding:6px 12px;text-align:right;">112.7</td>
+          <td style="padding:6px 12px;text-align:right;">114.6</td>
+          <td style="padding:6px 12px;text-align:right;">110.14</td>
+          <td style="padding:6px 12px;text-align:right;">40,822,691</td>
+          <td style="padding:6px 12px;text-align:right;">45.98</td>
+          <td style="padding:6px 12px;text-align:right;">2.04%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.81%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-02-05</td>
+          <td style="padding:6px 12px;text-align:right;">112.99</td>
+          <td style="padding:6px 12px;text-align:right;">111.8</td>
+          <td style="padding:6px 12px;text-align:right;">114.5</td>
+          <td style="padding:6px 12px;text-align:right;">110.39</td>
+          <td style="padding:6px 12px;text-align:right;">44,644,765</td>
+          <td style="padding:6px 12px;text-align:right;">49.83</td>
+          <td style="padding:6px 12px;text-align:right;">2.23%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-2.65%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-02-04</td>
+          <td style="padding:6px 12px;text-align:right;">114.5</td>
+          <td style="padding:6px 12px;text-align:right;">114.84</td>
+          <td style="padding:6px 12px;text-align:right;">114.99</td>
+          <td style="padding:6px 12px;text-align:right;">113.15</td>
+          <td style="padding:6px 12px;text-align:right;">35,139,347</td>
+          <td style="padding:6px 12px;text-align:right;">40.05</td>
+          <td style="padding:6px 12px;text-align:right;">1.76%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.03%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-02-03</td>
+          <td style="padding:6px 12px;text-align:right;">118.69</td>
+          <td style="padding:6px 12px;text-align:right;">116.03</td>
+          <td style="padding:6px 12px;text-align:right;">118.84</td>
+          <td style="padding:6px 12px;text-align:right;">113.46</td>
+          <td style="padding:6px 12px;text-align:right;">56,176,952</td>
+          <td style="padding:6px 12px;text-align:right;">65.0</td>
+          <td style="padding:6px 12px;text-align:right;">2.81%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.88%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-02-02</td>
+          <td style="padding:6px 12px;text-align:right;">121.4</td>
+          <td style="padding:6px 12px;text-align:right;">117.06</td>
+          <td style="padding:6px 12px;text-align:right;">122.59</td>
+          <td style="padding:6px 12px;text-align:right;">116.8</td>
+          <td style="padding:6px 12px;text-align:right;">59,669,081</td>
+          <td style="padding:6px 12px;text-align:right;">71.05</td>
+          <td style="padding:6px 12px;text-align:right;">2.98%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-4.81%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-01-30</td>
+          <td style="padding:6px 12px;text-align:right;">121.33</td>
+          <td style="padding:6px 12px;text-align:right;">122.97</td>
+          <td style="padding:6px 12px;text-align:right;">124.94</td>
+          <td style="padding:6px 12px;text-align:right;">120.07</td>
+          <td style="padding:6px 12px;text-align:right;">52,771,906</td>
+          <td style="padding:6px 12px;text-align:right;">64.69</td>
+          <td style="padding:6px 12px;text-align:right;">2.64%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.47%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-01-29</td>
+          <td style="padding:6px 12px;text-align:right;">127.6</td>
+          <td style="padding:6px 12px;text-align:right;">122.4</td>
+          <td style="padding:6px 12px;text-align:right;">127.81</td>
+          <td style="padding:6px 12px;text-align:right;">122.16</td>
+          <td style="padding:6px 12px;text-align:right;">71,564,935</td>
+          <td style="padding:6px 12px;text-align:right;">88.97</td>
+          <td style="padding:6px 12px;text-align:right;">3.58%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-4.78%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-01-28</td>
+          <td style="padding:6px 12px;text-align:right;">124.99</td>
+          <td style="padding:6px 12px;text-align:right;">128.55</td>
+          <td style="padding:6px 12px;text-align:right;">128.99</td>
+          <td style="padding:6px 12px;text-align:right;">124.99</td>
+          <td style="padding:6px 12px;text-align:right;">99,458,326</td>
+          <td style="padding:6px 12px;text-align:right;">126.44</td>
+          <td style="padding:6px 12px;text-align:right;">4.97%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+3.63%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-01-27</td>
+          <td style="padding:6px 12px;text-align:right;">122.0</td>
+          <td style="padding:6px 12px;text-align:right;">124.05</td>
+          <td style="padding:6px 12px;text-align:right;">125.74</td>
+          <td style="padding:6px 12px;text-align:right;">119.22</td>
+          <td style="padding:6px 12px;text-align:right;">65,526,157</td>
+          <td style="padding:6px 12px;text-align:right;">80.23</td>
+          <td style="padding:6px 12px;text-align:right;">3.28%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+1.75%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-01-26</td>
+          <td style="padding:6px 12px;text-align:right;">124.01</td>
+          <td style="padding:6px 12px;text-align:right;">121.92</td>
+          <td style="padding:6px 12px;text-align:right;">125.88</td>
+          <td style="padding:6px 12px;text-align:right;">121.9</td>
+          <td style="padding:6px 12px;text-align:right;">50,256,650</td>
+          <td style="padding:6px 12px;text-align:right;">61.85</td>
+          <td style="padding:6px 12px;text-align:right;">2.51%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-2.43%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-01-23</td>
+          <td style="padding:6px 12px;text-align:right;">126.8</td>
+          <td style="padding:6px 12px;text-align:right;">124.96</td>
+          <td style="padding:6px 12px;text-align:right;">127.37</td>
+          <td style="padding:6px 12px;text-align:right;">124.03</td>
+          <td style="padding:6px 12px;text-align:right;">49,063,104</td>
+          <td style="padding:6px 12px;text-align:right;">61.3</td>
+          <td style="padding:6px 12px;text-align:right;">2.45%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.45%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-01-22</td>
+          <td style="padding:6px 12px;text-align:right;">128.98</td>
+          <td style="padding:6px 12px;text-align:right;">126.8</td>
+          <td style="padding:6px 12px;text-align:right;">130.82</td>
+          <td style="padding:6px 12px;text-align:right;">125.57</td>
+          <td style="padding:6px 12px;text-align:right;">64,809,463</td>
+          <td style="padding:6px 12px;text-align:right;">82.69</td>
+          <td style="padding:6px 12px;text-align:right;">3.24%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.31%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-01-21</td>
+          <td style="padding:6px 12px;text-align:right;">120.93</td>
+          <td style="padding:6px 12px;text-align:right;">127.19</td>
+          <td style="padding:6px 12px;text-align:right;">128.89</td>
+          <td style="padding:6px 12px;text-align:right;">120.58</td>
+          <td style="padding:6px 12px;text-align:right;">97,052,521</td>
+          <td style="padding:6px 12px;text-align:right;">122.95</td>
+          <td style="padding:6px 12px;text-align:right;">4.85%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+4.1%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-01-20</td>
+          <td style="padding:6px 12px;text-align:right;">125.0</td>
+          <td style="padding:6px 12px;text-align:right;">122.18</td>
+          <td style="padding:6px 12px;text-align:right;">125.5</td>
+          <td style="padding:6px 12px;text-align:right;">121.81</td>
+          <td style="padding:6px 12px;text-align:right;">50,869,359</td>
+          <td style="padding:6px 12px;text-align:right;">62.62</td>
+          <td style="padding:6px 12px;text-align:right;">2.54%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-2.48%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-01-19</td>
+          <td style="padding:6px 12px;text-align:right;">127.05</td>
+          <td style="padding:6px 12px;text-align:right;">125.29</td>
+          <td style="padding:6px 12px;text-align:right;">128.5</td>
+          <td style="padding:6px 12px;text-align:right;">125.12</td>
+          <td style="padding:6px 12px;text-align:right;">47,753,702</td>
+          <td style="padding:6px 12px;text-align:right;">60.24</td>
+          <td style="padding:6px 12px;text-align:right;">2.39%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.34%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-01-16</td>
+          <td style="padding:6px 12px;text-align:right;">127.5</td>
+          <td style="padding:6px 12px;text-align:right;">126.99</td>
+          <td style="padding:6px 12px;text-align:right;">128.82</td>
+          <td style="padding:6px 12px;text-align:right;">124.88</td>
+          <td style="padding:6px 12px;text-align:right;">75,651,257</td>
+          <td style="padding:6px 12px;text-align:right;">95.98</td>
+          <td style="padding:6px 12px;text-align:right;">3.78%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+2.05%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-01-15</td>
+          <td style="padding:6px 12px;text-align:right;">123.49</td>
+          <td style="padding:6px 12px;text-align:right;">124.44</td>
+          <td style="padding:6px 12px;text-align:right;">125.5</td>
+          <td style="padding:6px 12px;text-align:right;">122.33</td>
+          <td style="padding:6px 12px;text-align:right;">55,660,423</td>
+          <td style="padding:6px 12px;text-align:right;">68.95</td>
+          <td style="padding:6px 12px;text-align:right;">2.78%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.04%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-01-14</td>
+          <td style="padding:6px 12px;text-align:right;">123.51</td>
+          <td style="padding:6px 12px;text-align:right;">124.49</td>
+          <td style="padding:6px 12px;text-align:right;">127.6</td>
+          <td style="padding:6px 12px;text-align:right;">123.5</td>
+          <td style="padding:6px 12px;text-align:right;">64,968,391</td>
+          <td style="padding:6px 12px;text-align:right;">81.55</td>
+          <td style="padding:6px 12px;text-align:right;">3.25%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.7%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-01-13</td>
+          <td style="padding:6px 12px;text-align:right;">127.49</td>
+          <td style="padding:6px 12px;text-align:right;">123.63</td>
+          <td style="padding:6px 12px;text-align:right;">128.15</td>
+          <td style="padding:6px 12px;text-align:right;">122.86</td>
+          <td style="padding:6px 12px;text-align:right;">65,207,280</td>
+          <td style="padding:6px 12px;text-align:right;">81.54</td>
+          <td style="padding:6px 12px;text-align:right;">3.26%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-3.16%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-01-12</td>
+          <td style="padding:6px 12px;text-align:right;">128.52</td>
+          <td style="padding:6px 12px;text-align:right;">127.66</td>
+          <td style="padding:6px 12px;text-align:right;">129.62</td>
+          <td style="padding:6px 12px;text-align:right;">126.68</td>
+          <td style="padding:6px 12px;text-align:right;">56,393,564</td>
+          <td style="padding:6px 12px;text-align:right;">72.02</td>
+          <td style="padding:6px 12px;text-align:right;">2.82%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.95%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-01-09</td>
+          <td style="padding:6px 12px;text-align:right;">129.15</td>
+          <td style="padding:6px 12px;text-align:right;">128.88</td>
+          <td style="padding:6px 12px;text-align:right;">130.01</td>
+          <td style="padding:6px 12px;text-align:right;">127.77</td>
+          <td style="padding:6px 12px;text-align:right;">51,127,488</td>
+          <td style="padding:6px 12px;text-align:right;">65.82</td>
+          <td style="padding:6px 12px;text-align:right;">2.56%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.98%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-01-08</td>
+          <td style="padding:6px 12px;text-align:right;">128.95</td>
+          <td style="padding:6px 12px;text-align:right;">130.15</td>
+          <td style="padding:6px 12px;text-align:right;">134.68</td>
+          <td style="padding:6px 12px;text-align:right;">128.91</td>
+          <td style="padding:6px 12px;text-align:right;">61,691,881</td>
+          <td style="padding:6px 12px;text-align:right;">81.45</td>
+          <td style="padding:6px 12px;text-align:right;">3.09%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.13%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-01-07</td>
+          <td style="padding:6px 12px;text-align:right;">131.84</td>
+          <td style="padding:6px 12px;text-align:right;">129.98</td>
+          <td style="padding:6px 12px;text-align:right;">132.82</td>
+          <td style="padding:6px 12px;text-align:right;">128.85</td>
+          <td style="padding:6px 12px;text-align:right;">59,804,086</td>
+          <td style="padding:6px 12px;text-align:right;">77.84</td>
+          <td style="padding:6px 12px;text-align:right;">2.99%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.41%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-01-06</td>
+          <td style="padding:6px 12px;text-align:right;">129.0</td>
+          <td style="padding:6px 12px;text-align:right;">131.84</td>
+          <td style="padding:6px 12px;text-align:right;">134.2</td>
+          <td style="padding:6px 12px;text-align:right;">128.77</td>
+          <td style="padding:6px 12px;text-align:right;">73,069,695</td>
+          <td style="padding:6px 12px;text-align:right;">96.24</td>
+          <td style="padding:6px 12px;text-align:right;">3.65%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+1.45%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2026-01-05</td>
+          <td style="padding:6px 12px;text-align:right;">126.84</td>
+          <td style="padding:6px 12px;text-align:right;">129.95</td>
+          <td style="padding:6px 12px;text-align:right;">130.17</td>
+          <td style="padding:6px 12px;text-align:right;">126.2</td>
+          <td style="padding:6px 12px;text-align:right;">91,139,404</td>
+          <td style="padding:6px 12px;text-align:right;">117.43</td>
+          <td style="padding:6px 12px;text-align:right;">4.56%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+5.8%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-12-31</td>
+          <td style="padding:6px 12px;text-align:right;">125.99</td>
+          <td style="padding:6px 12px;text-align:right;">122.83</td>
+          <td style="padding:6px 12px;text-align:right;">126.2</td>
+          <td style="padding:6px 12px;text-align:right;">122.4</td>
+          <td style="padding:6px 12px;text-align:right;">41,158,685</td>
+          <td style="padding:6px 12px;text-align:right;">50.83</td>
+          <td style="padding:6px 12px;text-align:right;">2.06%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.96%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-12-30</td>
+          <td style="padding:6px 12px;text-align:right;">124.45</td>
+          <td style="padding:6px 12px;text-align:right;">125.28</td>
+          <td style="padding:6px 12px;text-align:right;">126.69</td>
+          <td style="padding:6px 12px;text-align:right;">124.0</td>
+          <td style="padding:6px 12px;text-align:right;">60,495,831</td>
+          <td style="padding:6px 12px;text-align:right;">75.82</td>
+          <td style="padding:6px 12px;text-align:right;">3.03%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+2.27%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-12-29</td>
+          <td style="padding:6px 12px;text-align:right;">123.0</td>
+          <td style="padding:6px 12px;text-align:right;">122.5</td>
+          <td style="padding:6px 12px;text-align:right;">125.65</td>
+          <td style="padding:6px 12px;text-align:right;">122.02</td>
+          <td style="padding:6px 12px;text-align:right;">50,683,161</td>
+          <td style="padding:6px 12px;text-align:right;">62.8</td>
+          <td style="padding:6px 12px;text-align:right;">2.53%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.33%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-12-26</td>
+          <td style="padding:6px 12px;text-align:right;">122.58</td>
+          <td style="padding:6px 12px;text-align:right;">122.1</td>
+          <td style="padding:6px 12px;text-align:right;">124.79</td>
+          <td style="padding:6px 12px;text-align:right;">121.16</td>
+          <td style="padding:6px 12px;text-align:right;">40,239,799</td>
+          <td style="padding:6px 12px;text-align:right;">49.38</td>
+          <td style="padding:6px 12px;text-align:right;">2.01%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.8%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-12-25</td>
+          <td style="padding:6px 12px;text-align:right;">123.0</td>
+          <td style="padding:6px 12px;text-align:right;">123.08</td>
+          <td style="padding:6px 12px;text-align:right;">125.99</td>
+          <td style="padding:6px 12px;text-align:right;">122.66</td>
+          <td style="padding:6px 12px;text-align:right;">47,180,958</td>
+          <td style="padding:6px 12px;text-align:right;">58.54</td>
+          <td style="padding:6px 12px;text-align:right;">2.36%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.27%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-12-24</td>
+          <td style="padding:6px 12px;text-align:right;">122.5</td>
+          <td style="padding:6px 12px;text-align:right;">123.41</td>
+          <td style="padding:6px 12px;text-align:right;">124.38</td>
+          <td style="padding:6px 12px;text-align:right;">121.11</td>
+          <td style="padding:6px 12px;text-align:right;">62,956,098</td>
+          <td style="padding:6px 12px;text-align:right;">77.45</td>
+          <td style="padding:6px 12px;text-align:right;">3.15%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+2.93%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-12-23</td>
+          <td style="padding:6px 12px;text-align:right;">120.5</td>
+          <td style="padding:6px 12px;text-align:right;">119.9</td>
+          <td style="padding:6px 12px;text-align:right;">121.58</td>
+          <td style="padding:6px 12px;text-align:right;">119.02</td>
+          <td style="padding:6px 12px;text-align:right;">48,360,142</td>
+          <td style="padding:6px 12px;text-align:right;">58.24</td>
+          <td style="padding:6px 12px;text-align:right;">2.42%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.46%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-12-22</td>
+          <td style="padding:6px 12px;text-align:right;">114.6</td>
+          <td style="padding:6px 12px;text-align:right;">120.45</td>
+          <td style="padding:6px 12px;text-align:right;">121.44</td>
+          <td style="padding:6px 12px;text-align:right;">114.6</td>
+          <td style="padding:6px 12px;text-align:right;">81,011,369</td>
+          <td style="padding:6px 12px;text-align:right;">96.22</td>
+          <td style="padding:6px 12px;text-align:right;">4.05%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+6.0%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-12-19</td>
+          <td style="padding:6px 12px;text-align:right;">113.2</td>
+          <td style="padding:6px 12px;text-align:right;">113.63</td>
+          <td style="padding:6px 12px;text-align:right;">115.48</td>
+          <td style="padding:6px 12px;text-align:right;">113.0</td>
+          <td style="padding:6px 12px;text-align:right;">27,261,250</td>
+          <td style="padding:6px 12px;text-align:right;">31.07</td>
+          <td style="padding:6px 12px;text-align:right;">1.36%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.74%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-12-18</td>
+          <td style="padding:6px 12px;text-align:right;">112.8</td>
+          <td style="padding:6px 12px;text-align:right;">112.8</td>
+          <td style="padding:6px 12px;text-align:right;">115.72</td>
+          <td style="padding:6px 12px;text-align:right;">112.75</td>
+          <td style="padding:6px 12px;text-align:right;">31,470,029</td>
+          <td style="padding:6px 12px;text-align:right;">35.83</td>
+          <td style="padding:6px 12px;text-align:right;">1.57%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.43%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-12-17</td>
+          <td style="padding:6px 12px;text-align:right;">110.82</td>
+          <td style="padding:6px 12px;text-align:right;">113.29</td>
+          <td style="padding:6px 12px;text-align:right;">113.9</td>
+          <td style="padding:6px 12px;text-align:right;">110.13</td>
+          <td style="padding:6px 12px;text-align:right;">34,389,272</td>
+          <td style="padding:6px 12px;text-align:right;">38.49</td>
+          <td style="padding:6px 12px;text-align:right;">1.72%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+2.34%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-12-16</td>
+          <td style="padding:6px 12px;text-align:right;">112.5</td>
+          <td style="padding:6px 12px;text-align:right;">110.7</td>
+          <td style="padding:6px 12px;text-align:right;">113.35</td>
+          <td style="padding:6px 12px;text-align:right;">110.27</td>
+          <td style="padding:6px 12px;text-align:right;">32,337,953</td>
+          <td style="padding:6px 12px;text-align:right;">36.06</td>
+          <td style="padding:6px 12px;text-align:right;">1.62%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-2.04%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-12-15</td>
+          <td style="padding:6px 12px;text-align:right;">115.15</td>
+          <td style="padding:6px 12px;text-align:right;">113.01</td>
+          <td style="padding:6px 12px;text-align:right;">116.5</td>
+          <td style="padding:6px 12px;text-align:right;">113.0</td>
+          <td style="padding:6px 12px;text-align:right;">34,241,746</td>
+          <td style="padding:6px 12px;text-align:right;">39.34</td>
+          <td style="padding:6px 12px;text-align:right;">1.71%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-3.24%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-12-12</td>
+          <td style="padding:6px 12px;text-align:right;">113.61</td>
+          <td style="padding:6px 12px;text-align:right;">116.8</td>
+          <td style="padding:6px 12px;text-align:right;">117.42</td>
+          <td style="padding:6px 12px;text-align:right;">111.6</td>
+          <td style="padding:6px 12px;text-align:right;">58,499,804</td>
+          <td style="padding:6px 12px;text-align:right;">67.35</td>
+          <td style="padding:6px 12px;text-align:right;">2.93%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+2.81%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-12-11</td>
+          <td style="padding:6px 12px;text-align:right;">116.53</td>
+          <td style="padding:6px 12px;text-align:right;">113.61</td>
+          <td style="padding:6px 12px;text-align:right;">117.14</td>
+          <td style="padding:6px 12px;text-align:right;">113.5</td>
+          <td style="padding:6px 12px;text-align:right;">30,310,896</td>
+          <td style="padding:6px 12px;text-align:right;">34.88</td>
+          <td style="padding:6px 12px;text-align:right;">1.52%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-2.32%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-12-10</td>
+          <td style="padding:6px 12px;text-align:right;">115.58</td>
+          <td style="padding:6px 12px;text-align:right;">116.31</td>
+          <td style="padding:6px 12px;text-align:right;">116.59</td>
+          <td style="padding:6px 12px;text-align:right;">113.44</td>
+          <td style="padding:6px 12px;text-align:right;">31,571,473</td>
+          <td style="padding:6px 12px;text-align:right;">36.25</td>
+          <td style="padding:6px 12px;text-align:right;">1.58%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.01%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-12-09</td>
+          <td style="padding:6px 12px;text-align:right;">115.58</td>
+          <td style="padding:6px 12px;text-align:right;">116.32</td>
+          <td style="padding:6px 12px;text-align:right;">117.9</td>
+          <td style="padding:6px 12px;text-align:right;">115.51</td>
+          <td style="padding:6px 12px;text-align:right;">37,138,445</td>
+          <td style="padding:6px 12px;text-align:right;">43.34</td>
+          <td style="padding:6px 12px;text-align:right;">1.86%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.75%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-12-08</td>
+          <td style="padding:6px 12px;text-align:right;">114.21</td>
+          <td style="padding:6px 12px;text-align:right;">117.2</td>
+          <td style="padding:6px 12px;text-align:right;">118.0</td>
+          <td style="padding:6px 12px;text-align:right;">114.18</td>
+          <td style="padding:6px 12px;text-align:right;">50,835,977</td>
+          <td style="padding:6px 12px;text-align:right;">59.45</td>
+          <td style="padding:6px 12px;text-align:right;">2.54%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+2.64%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-12-05</td>
+          <td style="padding:6px 12px;text-align:right;">114.0</td>
+          <td style="padding:6px 12px;text-align:right;">114.18</td>
+          <td style="padding:6px 12px;text-align:right;">114.88</td>
+          <td style="padding:6px 12px;text-align:right;">112.5</td>
+          <td style="padding:6px 12px;text-align:right;">35,265,366</td>
+          <td style="padding:6px 12px;text-align:right;">40.16</td>
+          <td style="padding:6px 12px;text-align:right;">1.76%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.48%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-12-04</td>
+          <td style="padding:6px 12px;text-align:right;">111.65</td>
+          <td style="padding:6px 12px;text-align:right;">114.73</td>
+          <td style="padding:6px 12px;text-align:right;">114.73</td>
+          <td style="padding:6px 12px;text-align:right;">110.98</td>
+          <td style="padding:6px 12px;text-align:right;">38,755,196</td>
+          <td style="padding:6px 12px;text-align:right;">43.92</td>
+          <td style="padding:6px 12px;text-align:right;">1.94%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+2.79%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-12-03</td>
+          <td style="padding:6px 12px;text-align:right;">112.8</td>
+          <td style="padding:6px 12px;text-align:right;">111.62</td>
+          <td style="padding:6px 12px;text-align:right;">113.69</td>
+          <td style="padding:6px 12px;text-align:right;">111.13</td>
+          <td style="padding:6px 12px;text-align:right;">24,541,359</td>
+          <td style="padding:6px 12px;text-align:right;">27.57</td>
+          <td style="padding:6px 12px;text-align:right;">1.23%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.22%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-12-02</td>
+          <td style="padding:6px 12px;text-align:right;">114.1</td>
+          <td style="padding:6px 12px;text-align:right;">113.0</td>
+          <td style="padding:6px 12px;text-align:right;">114.19</td>
+          <td style="padding:6px 12px;text-align:right;">112.7</td>
+          <td style="padding:6px 12px;text-align:right;">23,777,182</td>
+          <td style="padding:6px 12px;text-align:right;">26.95</td>
+          <td style="padding:6px 12px;text-align:right;">1.19%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.22%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-12-01</td>
+          <td style="padding:6px 12px;text-align:right;">113.4</td>
+          <td style="padding:6px 12px;text-align:right;">114.4</td>
+          <td style="padding:6px 12px;text-align:right;">114.68</td>
+          <td style="padding:6px 12px;text-align:right;">112.6</td>
+          <td style="padding:6px 12px;text-align:right;">32,764,004</td>
+          <td style="padding:6px 12px;text-align:right;">37.25</td>
+          <td style="padding:6px 12px;text-align:right;">1.64%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.7%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-11-28</td>
+          <td style="padding:6px 12px;text-align:right;">112.71</td>
+          <td style="padding:6px 12px;text-align:right;">113.6</td>
+          <td style="padding:6px 12px;text-align:right;">114.11</td>
+          <td style="padding:6px 12px;text-align:right;">111.4</td>
+          <td style="padding:6px 12px;text-align:right;">30,866,384</td>
+          <td style="padding:6px 12px;text-align:right;">34.87</td>
+          <td style="padding:6px 12px;text-align:right;">1.54%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.79%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-11-27</td>
+          <td style="padding:6px 12px;text-align:right;">113.8</td>
+          <td style="padding:6px 12px;text-align:right;">112.71</td>
+          <td style="padding:6px 12px;text-align:right;">116.8</td>
+          <td style="padding:6px 12px;text-align:right;">112.56</td>
+          <td style="padding:6px 12px;text-align:right;">52,343,112</td>
+          <td style="padding:6px 12px;text-align:right;">60.13</td>
+          <td style="padding:6px 12px;text-align:right;">2.62%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.0%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-11-26</td>
+          <td style="padding:6px 12px;text-align:right;">110.7</td>
+          <td style="padding:6px 12px;text-align:right;">112.71</td>
+          <td style="padding:6px 12px;text-align:right;">113.9</td>
+          <td style="padding:6px 12px;text-align:right;">110.61</td>
+          <td style="padding:6px 12px;text-align:right;">41,955,357</td>
+          <td style="padding:6px 12px;text-align:right;">47.31</td>
+          <td style="padding:6px 12px;text-align:right;">2.1%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.92%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-11-25</td>
+          <td style="padding:6px 12px;text-align:right;">112.5</td>
+          <td style="padding:6px 12px;text-align:right;">111.68</td>
+          <td style="padding:6px 12px;text-align:right;">113.96</td>
+          <td style="padding:6px 12px;text-align:right;">111.37</td>
+          <td style="padding:6px 12px;text-align:right;">40,722,382</td>
+          <td style="padding:6px 12px;text-align:right;">45.84</td>
+          <td style="padding:6px 12px;text-align:right;">2.04%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.15%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-11-24</td>
+          <td style="padding:6px 12px;text-align:right;">112.99</td>
+          <td style="padding:6px 12px;text-align:right;">111.51</td>
+          <td style="padding:6px 12px;text-align:right;">113.5</td>
+          <td style="padding:6px 12px;text-align:right;">108.18</td>
+          <td style="padding:6px 12px;text-align:right;">55,790,863</td>
+          <td style="padding:6px 12px;text-align:right;">61.59</td>
+          <td style="padding:6px 12px;text-align:right;">2.79%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.32%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-11-21</td>
+          <td style="padding:6px 12px;text-align:right;">113.86</td>
+          <td style="padding:6px 12px;text-align:right;">113.0</td>
+          <td style="padding:6px 12px;text-align:right;">116.08</td>
+          <td style="padding:6px 12px;text-align:right;">113.0</td>
+          <td style="padding:6px 12px;text-align:right;">46,135,862</td>
+          <td style="padding:6px 12px;text-align:right;">52.65</td>
+          <td style="padding:6px 12px;text-align:right;">2.31%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-3.24%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-11-20</td>
+          <td style="padding:6px 12px;text-align:right;">117.99</td>
+          <td style="padding:6px 12px;text-align:right;">116.78</td>
+          <td style="padding:6px 12px;text-align:right;">118.29</td>
+          <td style="padding:6px 12px;text-align:right;">116.46</td>
+          <td style="padding:6px 12px;text-align:right;">34,470,285</td>
+          <td style="padding:6px 12px;text-align:right;">40.46</td>
+          <td style="padding:6px 12px;text-align:right;">1.72%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.43%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-11-19</td>
+          <td style="padding:6px 12px;text-align:right;">117.99</td>
+          <td style="padding:6px 12px;text-align:right;">116.28</td>
+          <td style="padding:6px 12px;text-align:right;">118.49</td>
+          <td style="padding:6px 12px;text-align:right;">115.51</td>
+          <td style="padding:6px 12px;text-align:right;">41,511,956</td>
+          <td style="padding:6px 12px;text-align:right;">48.49</td>
+          <td style="padding:6px 12px;text-align:right;">2.08%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.42%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-11-18</td>
+          <td style="padding:6px 12px;text-align:right;">117.5</td>
+          <td style="padding:6px 12px;text-align:right;">117.96</td>
+          <td style="padding:6px 12px;text-align:right;">120.18</td>
+          <td style="padding:6px 12px;text-align:right;">117.13</td>
+          <td style="padding:6px 12px;text-align:right;">47,391,508</td>
+          <td style="padding:6px 12px;text-align:right;">56.3</td>
+          <td style="padding:6px 12px;text-align:right;">2.37%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.28%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-11-17</td>
+          <td style="padding:6px 12px;text-align:right;">116.82</td>
+          <td style="padding:6px 12px;text-align:right;">117.63</td>
+          <td style="padding:6px 12px;text-align:right;">119.29</td>
+          <td style="padding:6px 12px;text-align:right;">116.51</td>
+          <td style="padding:6px 12px;text-align:right;">42,177,341</td>
+          <td style="padding:6px 12px;text-align:right;">49.62</td>
+          <td style="padding:6px 12px;text-align:right;">2.11%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.47%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-11-14</td>
+          <td style="padding:6px 12px;text-align:right;">123.0</td>
+          <td style="padding:6px 12px;text-align:right;">118.18</td>
+          <td style="padding:6px 12px;text-align:right;">125.5</td>
+          <td style="padding:6px 12px;text-align:right;">117.89</td>
+          <td style="padding:6px 12px;text-align:right;">77,529,352</td>
+          <td style="padding:6px 12px;text-align:right;">94.33</td>
+          <td style="padding:6px 12px;text-align:right;">3.88%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-4.0%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-11-13</td>
+          <td style="padding:6px 12px;text-align:right;">118.99</td>
+          <td style="padding:6px 12px;text-align:right;">123.1</td>
+          <td style="padding:6px 12px;text-align:right;">123.33</td>
+          <td style="padding:6px 12px;text-align:right;">117.8</td>
+          <td style="padding:6px 12px;text-align:right;">54,988,853</td>
+          <td style="padding:6px 12px;text-align:right;">66.38</td>
+          <td style="padding:6px 12px;text-align:right;">2.75%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+2.9%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-11-12</td>
+          <td style="padding:6px 12px;text-align:right;">117.0</td>
+          <td style="padding:6px 12px;text-align:right;">119.63</td>
+          <td style="padding:6px 12px;text-align:right;">119.8</td>
+          <td style="padding:6px 12px;text-align:right;">115.74</td>
+          <td style="padding:6px 12px;text-align:right;">45,701,552</td>
+          <td style="padding:6px 12px;text-align:right;">54.05</td>
+          <td style="padding:6px 12px;text-align:right;">2.29%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+1.61%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-11-11</td>
+          <td style="padding:6px 12px;text-align:right;">120.6</td>
+          <td style="padding:6px 12px;text-align:right;">117.73</td>
+          <td style="padding:6px 12px;text-align:right;">121.47</td>
+          <td style="padding:6px 12px;text-align:right;">117.53</td>
+          <td style="padding:6px 12px;text-align:right;">34,253,008</td>
+          <td style="padding:6px 12px;text-align:right;">40.74</td>
+          <td style="padding:6px 12px;text-align:right;">1.71%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.9%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-11-10</td>
+          <td style="padding:6px 12px;text-align:right;">122.13</td>
+          <td style="padding:6px 12px;text-align:right;">120.01</td>
+          <td style="padding:6px 12px;text-align:right;">122.95</td>
+          <td style="padding:6px 12px;text-align:right;">118.76</td>
+          <td style="padding:6px 12px;text-align:right;">39,583,271</td>
+          <td style="padding:6px 12px;text-align:right;">47.49</td>
+          <td style="padding:6px 12px;text-align:right;">1.98%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.72%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-11-07</td>
+          <td style="padding:6px 12px;text-align:right;">122.93</td>
+          <td style="padding:6px 12px;text-align:right;">122.11</td>
+          <td style="padding:6px 12px;text-align:right;">124.18</td>
+          <td style="padding:6px 12px;text-align:right;">122.05</td>
+          <td style="padding:6px 12px;text-align:right;">38,229,214</td>
+          <td style="padding:6px 12px;text-align:right;">46.94</td>
+          <td style="padding:6px 12px;text-align:right;">1.91%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-2.19%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-11-06</td>
+          <td style="padding:6px 12px;text-align:right;">121.9</td>
+          <td style="padding:6px 12px;text-align:right;">124.85</td>
+          <td style="padding:6px 12px;text-align:right;">125.99</td>
+          <td style="padding:6px 12px;text-align:right;">121.05</td>
+          <td style="padding:6px 12px;text-align:right;">73,150,765</td>
+          <td style="padding:6px 12px;text-align:right;">90.61</td>
+          <td style="padding:6px 12px;text-align:right;">3.66%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+4.23%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-11-05</td>
+          <td style="padding:6px 12px;text-align:right;">116.9</td>
+          <td style="padding:6px 12px;text-align:right;">119.78</td>
+          <td style="padding:6px 12px;text-align:right;">121.1</td>
+          <td style="padding:6px 12px;text-align:right;">116.5</td>
+          <td style="padding:6px 12px;text-align:right;">48,501,600</td>
+          <td style="padding:6px 12px;text-align:right;">57.53</td>
+          <td style="padding:6px 12px;text-align:right;">2.43%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.08%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-11-04</td>
+          <td style="padding:6px 12px;text-align:right;">121.0</td>
+          <td style="padding:6px 12px;text-align:right;">119.88</td>
+          <td style="padding:6px 12px;text-align:right;">122.66</td>
+          <td style="padding:6px 12px;text-align:right;">119.0</td>
+          <td style="padding:6px 12px;text-align:right;">47,738,417</td>
+          <td style="padding:6px 12px;text-align:right;">57.7</td>
+          <td style="padding:6px 12px;text-align:right;">2.39%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.27%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-11-03</td>
+          <td style="padding:6px 12px;text-align:right;">122.0</td>
+          <td style="padding:6px 12px;text-align:right;">120.21</td>
+          <td style="padding:6px 12px;text-align:right;">122.6</td>
+          <td style="padding:6px 12px;text-align:right;">117.55</td>
+          <td style="padding:6px 12px;text-align:right;">74,770,927</td>
+          <td style="padding:6px 12px;text-align:right;">89.4</td>
+          <td style="padding:6px 12px;text-align:right;">3.74%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-3.2%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-10-31</td>
+          <td style="padding:6px 12px;text-align:right;">128.03</td>
+          <td style="padding:6px 12px;text-align:right;">124.18</td>
+          <td style="padding:6px 12px;text-align:right;">128.7</td>
+          <td style="padding:6px 12px;text-align:right;">124.18</td>
+          <td style="padding:6px 12px;text-align:right;">69,166,889</td>
+          <td style="padding:6px 12px;text-align:right;">86.92</td>
+          <td style="padding:6px 12px;text-align:right;">3.46%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-3.4%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-10-30</td>
+          <td style="padding:6px 12px;text-align:right;">133.0</td>
+          <td style="padding:6px 12px;text-align:right;">128.55</td>
+          <td style="padding:6px 12px;text-align:right;">133.0</td>
+          <td style="padding:6px 12px;text-align:right;">128.51</td>
+          <td style="padding:6px 12px;text-align:right;">69,286,397</td>
+          <td style="padding:6px 12px;text-align:right;">90.19</td>
+          <td style="padding:6px 12px;text-align:right;">3.47%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-3.35%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-10-29</td>
+          <td style="padding:6px 12px;text-align:right;">132.0</td>
+          <td style="padding:6px 12px;text-align:right;">133.0</td>
+          <td style="padding:6px 12px;text-align:right;">134.53</td>
+          <td style="padding:6px 12px;text-align:right;">130.31</td>
+          <td style="padding:6px 12px;text-align:right;">68,846,074</td>
+          <td style="padding:6px 12px;text-align:right;">91.11</td>
+          <td style="padding:6px 12px;text-align:right;">3.44%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.23%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-10-28</td>
+          <td style="padding:6px 12px;text-align:right;">133.0</td>
+          <td style="padding:6px 12px;text-align:right;">132.69</td>
+          <td style="padding:6px 12px;text-align:right;">135.8</td>
+          <td style="padding:6px 12px;text-align:right;">132.0</td>
+          <td style="padding:6px 12px;text-align:right;">69,518,945</td>
+          <td style="padding:6px 12px;text-align:right;">92.99</td>
+          <td style="padding:6px 12px;text-align:right;">3.48%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.35%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-10-27</td>
+          <td style="padding:6px 12px;text-align:right;">137.5</td>
+          <td style="padding:6px 12px;text-align:right;">134.5</td>
+          <td style="padding:6px 12px;text-align:right;">137.5</td>
+          <td style="padding:6px 12px;text-align:right;">132.3</td>
+          <td style="padding:6px 12px;text-align:right;">101,264,304</td>
+          <td style="padding:6px 12px;text-align:right;">136.23</td>
+          <td style="padding:6px 12px;text-align:right;">5.06%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.33%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-10-24</td>
+          <td style="padding:6px 12px;text-align:right;">130.3</td>
+          <td style="padding:6px 12px;text-align:right;">134.06</td>
+          <td style="padding:6px 12px;text-align:right;">134.8</td>
+          <td style="padding:6px 12px;text-align:right;">128.9</td>
+          <td style="padding:6px 12px;text-align:right;">102,446,621</td>
+          <td style="padding:6px 12px;text-align:right;">135.49</td>
+          <td style="padding:6px 12px;text-align:right;">5.12%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+4.49%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-10-23</td>
+          <td style="padding:6px 12px;text-align:right;">125.18</td>
+          <td style="padding:6px 12px;text-align:right;">128.3</td>
+          <td style="padding:6px 12px;text-align:right;">128.5</td>
+          <td style="padding:6px 12px;text-align:right;">124.01</td>
+          <td style="padding:6px 12px;text-align:right;">63,426,402</td>
+          <td style="padding:6px 12px;text-align:right;">80.38</td>
+          <td style="padding:6px 12px;text-align:right;">3.17%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+1.17%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-10-22</td>
+          <td style="padding:6px 12px;text-align:right;">125.42</td>
+          <td style="padding:6px 12px;text-align:right;">126.81</td>
+          <td style="padding:6px 12px;text-align:right;">129.27</td>
+          <td style="padding:6px 12px;text-align:right;">123.81</td>
+          <td style="padding:6px 12px;text-align:right;">65,395,411</td>
+          <td style="padding:6px 12px;text-align:right;">82.65</td>
+          <td style="padding:6px 12px;text-align:right;">3.27%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.3%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-10-21</td>
+          <td style="padding:6px 12px;text-align:right;">123.8</td>
+          <td style="padding:6px 12px;text-align:right;">127.19</td>
+          <td style="padding:6px 12px;text-align:right;">127.85</td>
+          <td style="padding:6px 12px;text-align:right;">122.61</td>
+          <td style="padding:6px 12px;text-align:right;">78,415,088</td>
+          <td style="padding:6px 12px;text-align:right;">98.88</td>
+          <td style="padding:6px 12px;text-align:right;">3.92%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+3.72%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-10-20</td>
+          <td style="padding:6px 12px;text-align:right;">124.1</td>
+          <td style="padding:6px 12px;text-align:right;">122.63</td>
+          <td style="padding:6px 12px;text-align:right;">125.18</td>
+          <td style="padding:6px 12px;text-align:right;">121.69</td>
+          <td style="padding:6px 12px;text-align:right;">57,123,935</td>
+          <td style="padding:6px 12px;text-align:right;">70.6</td>
+          <td style="padding:6px 12px;text-align:right;">2.86%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.53%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-10-17</td>
+          <td style="padding:6px 12px;text-align:right;">126.85</td>
+          <td style="padding:6px 12px;text-align:right;">121.98</td>
+          <td style="padding:6px 12px;text-align:right;">127.32</td>
+          <td style="padding:6px 12px;text-align:right;">120.87</td>
+          <td style="padding:6px 12px;text-align:right;">82,052,898</td>
+          <td style="padding:6px 12px;text-align:right;">100.97</td>
+          <td style="padding:6px 12px;text-align:right;">4.1%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-4.18%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-10-16</td>
+          <td style="padding:6px 12px;text-align:right;">127.8</td>
+          <td style="padding:6px 12px;text-align:right;">127.3</td>
+          <td style="padding:6px 12px;text-align:right;">130.28</td>
+          <td style="padding:6px 12px;text-align:right;">126.6</td>
+          <td style="padding:6px 12px;text-align:right;">61,231,062</td>
+          <td style="padding:6px 12px;text-align:right;">78.41</td>
+          <td style="padding:6px 12px;text-align:right;">3.06%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.74%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-10-15</td>
+          <td style="padding:6px 12px;text-align:right;">127.18</td>
+          <td style="padding:6px 12px;text-align:right;">129.56</td>
+          <td style="padding:6px 12px;text-align:right;">129.73</td>
+          <td style="padding:6px 12px;text-align:right;">124.6</td>
+          <td style="padding:6px 12px;text-align:right;">80,798,726</td>
+          <td style="padding:6px 12px;text-align:right;">102.84</td>
+          <td style="padding:6px 12px;text-align:right;">4.04%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+1.86%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-10-14</td>
+          <td style="padding:6px 12px;text-align:right;">136.96</td>
+          <td style="padding:6px 12px;text-align:right;">127.2</td>
+          <td style="padding:6px 12px;text-align:right;">137.8</td>
+          <td style="padding:6px 12px;text-align:right;">125.8</td>
+          <td style="padding:6px 12px;text-align:right;">132,100,403</td>
+          <td style="padding:6px 12px;text-align:right;">173.22</td>
+          <td style="padding:6px 12px;text-align:right;">6.61%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-6.79%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-10-13</td>
+          <td style="padding:6px 12px;text-align:right;">126.0</td>
+          <td style="padding:6px 12px;text-align:right;">136.47</td>
+          <td style="padding:6px 12px;text-align:right;">136.48</td>
+          <td style="padding:6px 12px;text-align:right;">126.0</td>
+          <td style="padding:6px 12px;text-align:right;">140,299,486</td>
+          <td style="padding:6px 12px;text-align:right;">186.43</td>
+          <td style="padding:6px 12px;text-align:right;">7.02%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+6.66%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-10-10</td>
+          <td style="padding:6px 12px;text-align:right;">134.87</td>
+          <td style="padding:6px 12px;text-align:right;">127.95</td>
+          <td style="padding:6px 12px;text-align:right;">134.94</td>
+          <td style="padding:6px 12px;text-align:right;">127.17</td>
+          <td style="padding:6px 12px;text-align:right;">161,742,076</td>
+          <td style="padding:6px 12px;text-align:right;">210.74</td>
+          <td style="padding:6px 12px;text-align:right;">8.09%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-7.89%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-10-09</td>
+          <td style="padding:6px 12px;text-align:right;">144.0</td>
+          <td style="padding:6px 12px;text-align:right;">138.91</td>
+          <td style="padding:6px 12px;text-align:right;">153.0</td>
+          <td style="padding:6px 12px;text-align:right;">137.0</td>
+          <td style="padding:6px 12px;text-align:right;">166,284,110</td>
+          <td style="padding:6px 12px;text-align:right;">242.49</td>
+          <td style="padding:6px 12px;text-align:right;">8.32%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.87%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-09-30</td>
+          <td style="padding:6px 12px;text-align:right;">138.5</td>
+          <td style="padding:6px 12px;text-align:right;">140.13</td>
+          <td style="padding:6px 12px;text-align:right;">142.0</td>
+          <td style="padding:6px 12px;text-align:right;">136.6</td>
+          <td style="padding:6px 12px;text-align:right;">98,622,900</td>
+          <td style="padding:6px 12px;text-align:right;">137.94</td>
+          <td style="padding:6px 12px;text-align:right;">4.93%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+3.02%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-09-29</td>
+          <td style="padding:6px 12px;text-align:right;">131.0</td>
+          <td style="padding:6px 12px;text-align:right;">136.02</td>
+          <td style="padding:6px 12px;text-align:right;">136.02</td>
+          <td style="padding:6px 12px;text-align:right;">129.16</td>
+          <td style="padding:6px 12px;text-align:right;">102,720,723</td>
+          <td style="padding:6px 12px;text-align:right;">136.28</td>
+          <td style="padding:6px 12px;text-align:right;">5.14%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+2.84%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-09-26</td>
+          <td style="padding:6px 12px;text-align:right;">132.71</td>
+          <td style="padding:6px 12px;text-align:right;">132.27</td>
+          <td style="padding:6px 12px;text-align:right;">135.95</td>
+          <td style="padding:6px 12px;text-align:right;">131.2</td>
+          <td style="padding:6px 12px;text-align:right;">91,244,519</td>
+          <td style="padding:6px 12px;text-align:right;">121.82</td>
+          <td style="padding:6px 12px;text-align:right;">4.56%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.37%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-09-25</td>
+          <td style="padding:6px 12px;text-align:right;">133.0</td>
+          <td style="padding:6px 12px;text-align:right;">134.11</td>
+          <td style="padding:6px 12px;text-align:right;">137.8</td>
+          <td style="padding:6px 12px;text-align:right;">132.31</td>
+          <td style="padding:6px 12px;text-align:right;">103,258,321</td>
+          <td style="padding:6px 12px;text-align:right;">139.53</td>
+          <td style="padding:6px 12px;text-align:right;">5.16%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.64%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-09-24</td>
+          <td style="padding:6px 12px;text-align:right;">126.88</td>
+          <td style="padding:6px 12px;text-align:right;">134.98</td>
+          <td style="padding:6px 12px;text-align:right;">137.98</td>
+          <td style="padding:6px 12px;text-align:right;">126.23</td>
+          <td style="padding:6px 12px;text-align:right;">146,094,753</td>
+          <td style="padding:6px 12px;text-align:right;">194.98</td>
+          <td style="padding:6px 12px;text-align:right;">7.31%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+5.03%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-09-23</td>
+          <td style="padding:6px 12px;text-align:right;">127.64</td>
+          <td style="padding:6px 12px;text-align:right;">128.51</td>
+          <td style="padding:6px 12px;text-align:right;">129.33</td>
+          <td style="padding:6px 12px;text-align:right;">122.63</td>
+          <td style="padding:6px 12px;text-align:right;">144,127,353</td>
+          <td style="padding:6px 12px;text-align:right;">181.2</td>
+          <td style="padding:6px 12px;text-align:right;">7.21%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.32%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-09-22</td>
+          <td style="padding:6px 12px;text-align:right;">120.54</td>
+          <td style="padding:6px 12px;text-align:right;">128.92</td>
+          <td style="padding:6px 12px;text-align:right;">129.83</td>
+          <td style="padding:6px 12px;text-align:right;">119.05</td>
+          <td style="padding:6px 12px;text-align:right;">158,828,147</td>
+          <td style="padding:6px 12px;text-align:right;">198.59</td>
+          <td style="padding:6px 12px;text-align:right;">7.94%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+6.25%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-09-19</td>
+          <td style="padding:6px 12px;text-align:right;">123.0</td>
+          <td style="padding:6px 12px;text-align:right;">121.34</td>
+          <td style="padding:6px 12px;text-align:right;">127.4</td>
+          <td style="padding:6px 12px;text-align:right;">120.11</td>
+          <td style="padding:6px 12px;text-align:right;">144,910,623</td>
+          <td style="padding:6px 12px;text-align:right;">179.44</td>
+          <td style="padding:6px 12px;text-align:right;">7.25%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.66%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-09-18</td>
+          <td style="padding:6px 12px;text-align:right;">119.98</td>
+          <td style="padding:6px 12px;text-align:right;">122.15</td>
+          <td style="padding:6px 12px;text-align:right;">127.49</td>
+          <td style="padding:6px 12px;text-align:right;">116.35</td>
+          <td style="padding:6px 12px;text-align:right;">193,156,778</td>
+          <td style="padding:6px 12px;text-align:right;">234.95</td>
+          <td style="padding:6px 12px;text-align:right;">9.66%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+4.05%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-09-17</td>
+          <td style="padding:6px 12px;text-align:right;">110.8</td>
+          <td style="padding:6px 12px;text-align:right;">117.39</td>
+          <td style="padding:6px 12px;text-align:right;">120.8</td>
+          <td style="padding:6px 12px;text-align:right;">109.8</td>
+          <td style="padding:6px 12px;text-align:right;">152,847,561</td>
+          <td style="padding:6px 12px;text-align:right;">178.61</td>
+          <td style="padding:6px 12px;text-align:right;">7.69%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+6.93%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-09-16</td>
+          <td style="padding:6px 12px;text-align:right;">109.0</td>
+          <td style="padding:6px 12px;text-align:right;">109.78</td>
+          <td style="padding:6px 12px;text-align:right;">111.86</td>
+          <td style="padding:6px 12px;text-align:right;">108.09</td>
+          <td style="padding:6px 12px;text-align:right;">86,625,924</td>
+          <td style="padding:6px 12px;text-align:right;">95.01</td>
+          <td style="padding:6px 12px;text-align:right;">4.36%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+1.03%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-09-15</td>
+          <td style="padding:6px 12px;text-align:right;">110.55</td>
+          <td style="padding:6px 12px;text-align:right;">108.66</td>
+          <td style="padding:6px 12px;text-align:right;">112.55</td>
+          <td style="padding:6px 12px;text-align:right;">107.5</td>
+          <td style="padding:6px 12px;text-align:right;">94,683,618</td>
+          <td style="padding:6px 12px;text-align:right;">103.96</td>
+          <td style="padding:6px 12px;text-align:right;">4.76%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.22%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-09-12</td>
+          <td style="padding:6px 12px;text-align:right;">109.28</td>
+          <td style="padding:6px 12px;text-align:right;">108.42</td>
+          <td style="padding:6px 12px;text-align:right;">112.49</td>
+          <td style="padding:6px 12px;text-align:right;">108.01</td>
+          <td style="padding:6px 12px;text-align:right;">115,902,204</td>
+          <td style="padding:6px 12px;text-align:right;">127.3</td>
+          <td style="padding:6px 12px;text-align:right;">5.83%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.69%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-09-11</td>
+          <td style="padding:6px 12px;text-align:right;">102.62</td>
+          <td style="padding:6px 12px;text-align:right;">110.28</td>
+          <td style="padding:6px 12px;text-align:right;">112.8</td>
+          <td style="padding:6px 12px;text-align:right;">99.98</td>
+          <td style="padding:6px 12px;text-align:right;">146,750,166</td>
+          <td style="padding:6px 12px;text-align:right;">157.76</td>
+          <td style="padding:6px 12px;text-align:right;">7.38%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+6.13%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-09-10</td>
+          <td style="padding:6px 12px;text-align:right;">103.0</td>
+          <td style="padding:6px 12px;text-align:right;">103.91</td>
+          <td style="padding:6px 12px;text-align:right;">105.96</td>
+          <td style="padding:6px 12px;text-align:right;">102.13</td>
+          <td style="padding:6px 12px;text-align:right;">103,992,570</td>
+          <td style="padding:6px 12px;text-align:right;">108.23</td>
+          <td style="padding:6px 12px;text-align:right;">5.23%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.89%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-09-09</td>
+          <td style="padding:6px 12px;text-align:right;">102.0</td>
+          <td style="padding:6px 12px;text-align:right;">102.99</td>
+          <td style="padding:6px 12px;text-align:right;">108.65</td>
+          <td style="padding:6px 12px;text-align:right;">101.2</td>
+          <td style="padding:6px 12px;text-align:right;">157,469,570</td>
+          <td style="padding:6px 12px;text-align:right;">164.82</td>
+          <td style="padding:6px 12px;text-align:right;">7.92%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-10.26%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-08-29</td>
+          <td style="padding:6px 12px;text-align:right;">114.0</td>
+          <td style="padding:6px 12px;text-align:right;">114.76</td>
+          <td style="padding:6px 12px;text-align:right;">116.0</td>
+          <td style="padding:6px 12px;text-align:right;">112.26</td>
+          <td style="padding:6px 12px;text-align:right;">163,967,037</td>
+          <td style="padding:6px 12px;text-align:right;">187.11</td>
+          <td style="padding:6px 12px;text-align:right;">8.25%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-3.74%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-08-28</td>
+          <td style="padding:6px 12px;text-align:right;">102.0</td>
+          <td style="padding:6px 12px;text-align:right;">119.22</td>
+          <td style="padding:6px 12px;text-align:right;">119.22</td>
+          <td style="padding:6px 12px;text-align:right;">101.99</td>
+          <td style="padding:6px 12px;text-align:right;">242,032,511</td>
+          <td style="padding:6px 12px;text-align:right;">271.19</td>
+          <td style="padding:6px 12px;text-align:right;">12.17%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+17.45%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-08-27</td>
+          <td style="padding:6px 12px;text-align:right;">102.2</td>
+          <td style="padding:6px 12px;text-align:right;">101.51</td>
+          <td style="padding:6px 12px;text-align:right;">106.69</td>
+          <td style="padding:6px 12px;text-align:right;">100.59</td>
+          <td style="padding:6px 12px;text-align:right;">142,262,071</td>
+          <td style="padding:6px 12px;text-align:right;">147.62</td>
+          <td style="padding:6px 12px;text-align:right;">7.15%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.57%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-08-26</td>
+          <td style="padding:6px 12px;text-align:right;">101.0</td>
+          <td style="padding:6px 12px;text-align:right;">100.93</td>
+          <td style="padding:6px 12px;text-align:right;">102.57</td>
+          <td style="padding:6px 12px;text-align:right;">100.13</td>
+          <td style="padding:6px 12px;text-align:right;">85,607,409</td>
+          <td style="padding:6px 12px;text-align:right;">86.64</td>
+          <td style="padding:6px 12px;text-align:right;">4.31%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-2.17%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-08-25</td>
+          <td style="padding:6px 12px;text-align:right;">106.0</td>
+          <td style="padding:6px 12px;text-align:right;">103.17</td>
+          <td style="padding:6px 12px;text-align:right;">109.24</td>
+          <td style="padding:6px 12px;text-align:right;">101.1</td>
+          <td style="padding:6px 12px;text-align:right;">176,063,698</td>
+          <td style="padding:6px 12px;text-align:right;">183.49</td>
+          <td style="padding:6px 12px;text-align:right;">8.85%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.77%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-08-22</td>
+          <td style="padding:6px 12px;text-align:right;">92.5</td>
+          <td style="padding:6px 12px;text-align:right;">103.97</td>
+          <td style="padding:6px 12px;text-align:right;">105.0</td>
+          <td style="padding:6px 12px;text-align:right;">92.42</td>
+          <td style="padding:6px 12px;text-align:right;">206,194,809</td>
+          <td style="padding:6px 12px;text-align:right;">203.23</td>
+          <td style="padding:6px 12px;text-align:right;">10.37%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+14.19%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-08-21</td>
+          <td style="padding:6px 12px;text-align:right;">92.3</td>
+          <td style="padding:6px 12px;text-align:right;">91.05</td>
+          <td style="padding:6px 12px;text-align:right;">94.11</td>
+          <td style="padding:6px 12px;text-align:right;">90.8</td>
+          <td style="padding:6px 12px;text-align:right;">60,682,605</td>
+          <td style="padding:6px 12px;text-align:right;">55.94</td>
+          <td style="padding:6px 12px;text-align:right;">3.05%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.33%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-08-20</td>
+          <td style="padding:6px 12px;text-align:right;">89.4</td>
+          <td style="padding:6px 12px;text-align:right;">92.28</td>
+          <td style="padding:6px 12px;text-align:right;">92.49</td>
+          <td style="padding:6px 12px;text-align:right;">88.19</td>
+          <td style="padding:6px 12px;text-align:right;">85,874,556</td>
+          <td style="padding:6px 12px;text-align:right;">77.56</td>
+          <td style="padding:6px 12px;text-align:right;">4.32%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+3.28%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-08-19</td>
+          <td style="padding:6px 12px;text-align:right;">91.67</td>
+          <td style="padding:6px 12px;text-align:right;">89.35</td>
+          <td style="padding:6px 12px;text-align:right;">92.48</td>
+          <td style="padding:6px 12px;text-align:right;">89.35</td>
+          <td style="padding:6px 12px;text-align:right;">74,465,214</td>
+          <td style="padding:6px 12px;text-align:right;">67.63</td>
+          <td style="padding:6px 12px;text-align:right;">3.75%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-3.21%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-08-18</td>
+          <td style="padding:6px 12px;text-align:right;">93.5</td>
+          <td style="padding:6px 12px;text-align:right;">92.31</td>
+          <td style="padding:6px 12px;text-align:right;">95.17</td>
+          <td style="padding:6px 12px;text-align:right;">91.36</td>
+          <td style="padding:6px 12px;text-align:right;">83,342,313</td>
+          <td style="padding:6px 12px;text-align:right;">77.5</td>
+          <td style="padding:6px 12px;text-align:right;">4.19%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.51%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-08-15</td>
+          <td style="padding:6px 12px;text-align:right;">89.0</td>
+          <td style="padding:6px 12px;text-align:right;">91.84</td>
+          <td style="padding:6px 12px;text-align:right;">93.3</td>
+          <td style="padding:6px 12px;text-align:right;">88.48</td>
+          <td style="padding:6px 12px;text-align:right;">69,049,946</td>
+          <td style="padding:6px 12px;text-align:right;">62.88</td>
+          <td style="padding:6px 12px;text-align:right;">3.47%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+2.66%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-08-14</td>
+          <td style="padding:6px 12px;text-align:right;">88.69</td>
+          <td style="padding:6px 12px;text-align:right;">89.46</td>
+          <td style="padding:6px 12px;text-align:right;">92.58</td>
+          <td style="padding:6px 12px;text-align:right;">88.69</td>
+          <td style="padding:6px 12px;text-align:right;">74,149,226</td>
+          <td style="padding:6px 12px;text-align:right;">67.42</td>
+          <td style="padding:6px 12px;text-align:right;">3.73%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.9%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-08-13</td>
+          <td style="padding:6px 12px;text-align:right;">88.01</td>
+          <td style="padding:6px 12px;text-align:right;">88.66</td>
+          <td style="padding:6px 12px;text-align:right;">89.23</td>
+          <td style="padding:6px 12px;text-align:right;">88.0</td>
+          <td style="padding:6px 12px;text-align:right;">38,430,442</td>
+          <td style="padding:6px 12px;text-align:right;">34.06</td>
+          <td style="padding:6px 12px;text-align:right;">1.93%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.16%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-08-12</td>
+          <td style="padding:6px 12px;text-align:right;">86.95</td>
+          <td style="padding:6px 12px;text-align:right;">88.52</td>
+          <td style="padding:6px 12px;text-align:right;">90.1</td>
+          <td style="padding:6px 12px;text-align:right;">86.42</td>
+          <td style="padding:6px 12px;text-align:right;">55,155,240</td>
+          <td style="padding:6px 12px;text-align:right;">48.71</td>
+          <td style="padding:6px 12px;text-align:right;">2.77%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+1.79%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-08-11</td>
+          <td style="padding:6px 12px;text-align:right;">86.69</td>
+          <td style="padding:6px 12px;text-align:right;">86.96</td>
+          <td style="padding:6px 12px;text-align:right;">87.18</td>
+          <td style="padding:6px 12px;text-align:right;">86.22</td>
+          <td style="padding:6px 12px;text-align:right;">27,919,314</td>
+          <td style="padding:6px 12px;text-align:right;">24.24</td>
+          <td style="padding:6px 12px;text-align:right;">1.4%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.35%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-08-08</td>
+          <td style="padding:6px 12px;text-align:right;">88.0</td>
+          <td style="padding:6px 12px;text-align:right;">86.66</td>
+          <td style="padding:6px 12px;text-align:right;">88.5</td>
+          <td style="padding:6px 12px;text-align:right;">86.66</td>
+          <td style="padding:6px 12px;text-align:right;">58,473,050</td>
+          <td style="padding:6px 12px;text-align:right;">50.99</td>
+          <td style="padding:6px 12px;text-align:right;">2.94%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-4.34%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-08-07</td>
+          <td style="padding:6px 12px;text-align:right;">90.7</td>
+          <td style="padding:6px 12px;text-align:right;">90.59</td>
+          <td style="padding:6px 12px;text-align:right;">91.7</td>
+          <td style="padding:6px 12px;text-align:right;">89.75</td>
+          <td style="padding:6px 12px;text-align:right;">31,525,994</td>
+          <td style="padding:6px 12px;text-align:right;">28.6</td>
+          <td style="padding:6px 12px;text-align:right;">1.59%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.21%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-08-06</td>
+          <td style="padding:6px 12px;text-align:right;">89.86</td>
+          <td style="padding:6px 12px;text-align:right;">90.78</td>
+          <td style="padding:6px 12px;text-align:right;">91.0</td>
+          <td style="padding:6px 12px;text-align:right;">89.53</td>
+          <td style="padding:6px 12px;text-align:right;">26,779,787</td>
+          <td style="padding:6px 12px;text-align:right;">24.19</td>
+          <td style="padding:6px 12px;text-align:right;">1.35%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.87%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-08-05</td>
+          <td style="padding:6px 12px;text-align:right;">89.85</td>
+          <td style="padding:6px 12px;text-align:right;">90.0</td>
+          <td style="padding:6px 12px;text-align:right;">90.58</td>
+          <td style="padding:6px 12px;text-align:right;">89.58</td>
+          <td style="padding:6px 12px;text-align:right;">19,567,940</td>
+          <td style="padding:6px 12px;text-align:right;">17.62</td>
+          <td style="padding:6px 12px;text-align:right;">0.98%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.08%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-08-04</td>
+          <td style="padding:6px 12px;text-align:right;">87.95</td>
+          <td style="padding:6px 12px;text-align:right;">90.07</td>
+          <td style="padding:6px 12px;text-align:right;">90.63</td>
+          <td style="padding:6px 12px;text-align:right;">87.88</td>
+          <td style="padding:6px 12px;text-align:right;">28,605,760</td>
+          <td style="padding:6px 12px;text-align:right;">25.69</td>
+          <td style="padding:6px 12px;text-align:right;">1.44%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+2.02%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-08-01</td>
+          <td style="padding:6px 12px;text-align:right;">89.2</td>
+          <td style="padding:6px 12px;text-align:right;">88.29</td>
+          <td style="padding:6px 12px;text-align:right;">90.33</td>
+          <td style="padding:6px 12px;text-align:right;">88.02</td>
+          <td style="padding:6px 12px;text-align:right;">27,414,033</td>
+          <td style="padding:6px 12px;text-align:right;">24.4</td>
+          <td style="padding:6px 12px;text-align:right;">1.38%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.35%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-07-31</td>
+          <td style="padding:6px 12px;text-align:right;">90.32</td>
+          <td style="padding:6px 12px;text-align:right;">89.5</td>
+          <td style="padding:6px 12px;text-align:right;">92.75</td>
+          <td style="padding:6px 12px;text-align:right;">89.46</td>
+          <td style="padding:6px 12px;text-align:right;">46,198,852</td>
+          <td style="padding:6px 12px;text-align:right;">41.87</td>
+          <td style="padding:6px 12px;text-align:right;">2.32%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.95%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-07-30</td>
+          <td style="padding:6px 12px;text-align:right;">91.7</td>
+          <td style="padding:6px 12px;text-align:right;">90.36</td>
+          <td style="padding:6px 12px;text-align:right;">91.83</td>
+          <td style="padding:6px 12px;text-align:right;">89.74</td>
+          <td style="padding:6px 12px;text-align:right;">31,001,859</td>
+          <td style="padding:6px 12px;text-align:right;">28.16</td>
+          <td style="padding:6px 12px;text-align:right;">1.56%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.96%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-07-29</td>
+          <td style="padding:6px 12px;text-align:right;">92.0</td>
+          <td style="padding:6px 12px;text-align:right;">92.17</td>
+          <td style="padding:6px 12px;text-align:right;">92.63</td>
+          <td style="padding:6px 12px;text-align:right;">90.81</td>
+          <td style="padding:6px 12px;text-align:right;">29,414,208</td>
+          <td style="padding:6px 12px;text-align:right;">27.0</td>
+          <td style="padding:6px 12px;text-align:right;">1.48%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.01%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-07-28</td>
+          <td style="padding:6px 12px;text-align:right;">93.64</td>
+          <td style="padding:6px 12px;text-align:right;">92.18</td>
+          <td style="padding:6px 12px;text-align:right;">93.69</td>
+          <td style="padding:6px 12px;text-align:right;">91.96</td>
+          <td style="padding:6px 12px;text-align:right;">34,264,005</td>
+          <td style="padding:6px 12px;text-align:right;">31.68</td>
+          <td style="padding:6px 12px;text-align:right;">1.72%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.38%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-07-25</td>
+          <td style="padding:6px 12px;text-align:right;">91.74</td>
+          <td style="padding:6px 12px;text-align:right;">93.47</td>
+          <td style="padding:6px 12px;text-align:right;">93.68</td>
+          <td style="padding:6px 12px;text-align:right;">90.99</td>
+          <td style="padding:6px 12px;text-align:right;">44,212,479</td>
+          <td style="padding:6px 12px;text-align:right;">40.76</td>
+          <td style="padding:6px 12px;text-align:right;">2.22%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+1.87%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-07-24</td>
+          <td style="padding:6px 12px;text-align:right;">89.1</td>
+          <td style="padding:6px 12px;text-align:right;">91.75</td>
+          <td style="padding:6px 12px;text-align:right;">92.9</td>
+          <td style="padding:6px 12px;text-align:right;">89.0</td>
+          <td style="padding:6px 12px;text-align:right;">52,232,453</td>
+          <td style="padding:6px 12px;text-align:right;">47.79</td>
+          <td style="padding:6px 12px;text-align:right;">2.63%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+2.64%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-07-23</td>
+          <td style="padding:6px 12px;text-align:right;">88.9</td>
+          <td style="padding:6px 12px;text-align:right;">89.39</td>
+          <td style="padding:6px 12px;text-align:right;">90.19</td>
+          <td style="padding:6px 12px;text-align:right;">88.3</td>
+          <td style="padding:6px 12px;text-align:right;">31,654,941</td>
+          <td style="padding:6px 12px;text-align:right;">28.32</td>
+          <td style="padding:6px 12px;text-align:right;">1.59%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.35%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-07-22</td>
+          <td style="padding:6px 12px;text-align:right;">88.7</td>
+          <td style="padding:6px 12px;text-align:right;">89.08</td>
+          <td style="padding:6px 12px;text-align:right;">90.55</td>
+          <td style="padding:6px 12px;text-align:right;">88.5</td>
+          <td style="padding:6px 12px;text-align:right;">29,742,068</td>
+          <td style="padding:6px 12px;text-align:right;">26.63</td>
+          <td style="padding:6px 12px;text-align:right;">1.5%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.07%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-07-21</td>
+          <td style="padding:6px 12px;text-align:right;">88.45</td>
+          <td style="padding:6px 12px;text-align:right;">89.02</td>
+          <td style="padding:6px 12px;text-align:right;">89.52</td>
+          <td style="padding:6px 12px;text-align:right;">88.04</td>
+          <td style="padding:6px 12px;text-align:right;">22,271,915</td>
+          <td style="padding:6px 12px;text-align:right;">19.84</td>
+          <td style="padding:6px 12px;text-align:right;">1.12%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.58%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-07-18</td>
+          <td style="padding:6px 12px;text-align:right;">88.75</td>
+          <td style="padding:6px 12px;text-align:right;">88.51</td>
+          <td style="padding:6px 12px;text-align:right;">89.13</td>
+          <td style="padding:6px 12px;text-align:right;">87.93</td>
+          <td style="padding:6px 12px;text-align:right;">21,995,993</td>
+          <td style="padding:6px 12px;text-align:right;">19.48</td>
+          <td style="padding:6px 12px;text-align:right;">1.11%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.32%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-07-17</td>
+          <td style="padding:6px 12px;text-align:right;">87.06</td>
+          <td style="padding:6px 12px;text-align:right;">88.79</td>
+          <td style="padding:6px 12px;text-align:right;">89.0</td>
+          <td style="padding:6px 12px;text-align:right;">86.32</td>
+          <td style="padding:6px 12px;text-align:right;">28,792,216</td>
+          <td style="padding:6px 12px;text-align:right;">25.36</td>
+          <td style="padding:6px 12px;text-align:right;">1.45%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+1.92%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-07-16</td>
+          <td style="padding:6px 12px;text-align:right;">87.73</td>
+          <td style="padding:6px 12px;text-align:right;">87.12</td>
+          <td style="padding:6px 12px;text-align:right;">88.2</td>
+          <td style="padding:6px 12px;text-align:right;">86.77</td>
+          <td style="padding:6px 12px;text-align:right;">19,670,851</td>
+          <td style="padding:6px 12px;text-align:right;">17.21</td>
+          <td style="padding:6px 12px;text-align:right;">0.99%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.88%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-07-15</td>
+          <td style="padding:6px 12px;text-align:right;">87.15</td>
+          <td style="padding:6px 12px;text-align:right;">87.89</td>
+          <td style="padding:6px 12px;text-align:right;">87.95</td>
+          <td style="padding:6px 12px;text-align:right;">86.61</td>
+          <td style="padding:6px 12px;text-align:right;">20,617,316</td>
+          <td style="padding:6px 12px;text-align:right;">18.0</td>
+          <td style="padding:6px 12px;text-align:right;">1.04%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.42%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-07-14</td>
+          <td style="padding:6px 12px;text-align:right;">88.3</td>
+          <td style="padding:6px 12px;text-align:right;">87.52</td>
+          <td style="padding:6px 12px;text-align:right;">88.49</td>
+          <td style="padding:6px 12px;text-align:right;">87.47</td>
+          <td style="padding:6px 12px;text-align:right;">18,983,136</td>
+          <td style="padding:6px 12px;text-align:right;">16.68</td>
+          <td style="padding:6px 12px;text-align:right;">0.95%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.73%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-07-11</td>
+          <td style="padding:6px 12px;text-align:right;">85.7</td>
+          <td style="padding:6px 12px;text-align:right;">88.16</td>
+          <td style="padding:6px 12px;text-align:right;">89.34</td>
+          <td style="padding:6px 12px;text-align:right;">85.4</td>
+          <td style="padding:6px 12px;text-align:right;">46,992,238</td>
+          <td style="padding:6px 12px;text-align:right;">41.28</td>
+          <td style="padding:6px 12px;text-align:right;">2.36%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+2.91%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-07-10</td>
+          <td style="padding:6px 12px;text-align:right;">85.61</td>
+          <td style="padding:6px 12px;text-align:right;">85.67</td>
+          <td style="padding:6px 12px;text-align:right;">86.17</td>
+          <td style="padding:6px 12px;text-align:right;">85.5</td>
+          <td style="padding:6px 12px;text-align:right;">17,563,946</td>
+          <td style="padding:6px 12px;text-align:right;">15.07</td>
+          <td style="padding:6px 12px;text-align:right;">0.88%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.21%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-07-09</td>
+          <td style="padding:6px 12px;text-align:right;">86.65</td>
+          <td style="padding:6px 12px;text-align:right;">85.85</td>
+          <td style="padding:6px 12px;text-align:right;">86.86</td>
+          <td style="padding:6px 12px;text-align:right;">85.52</td>
+          <td style="padding:6px 12px;text-align:right;">18,310,200</td>
+          <td style="padding:6px 12px;text-align:right;">15.78</td>
+          <td style="padding:6px 12px;text-align:right;">0.92%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-1.03%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-07-08</td>
+          <td style="padding:6px 12px;text-align:right;">85.49</td>
+          <td style="padding:6px 12px;text-align:right;">86.74</td>
+          <td style="padding:6px 12px;text-align:right;">86.85</td>
+          <td style="padding:6px 12px;text-align:right;">85.18</td>
+          <td style="padding:6px 12px;text-align:right;">21,766,848</td>
+          <td style="padding:6px 12px;text-align:right;">18.76</td>
+          <td style="padding:6px 12px;text-align:right;">1.09%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+1.47%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-07-07</td>
+          <td style="padding:6px 12px;text-align:right;">85.69</td>
+          <td style="padding:6px 12px;text-align:right;">85.48</td>
+          <td style="padding:6px 12px;text-align:right;">86.86</td>
+          <td style="padding:6px 12px;text-align:right;">85.37</td>
+          <td style="padding:6px 12px;text-align:right;">13,534,928</td>
+          <td style="padding:6px 12px;text-align:right;">11.62</td>
+          <td style="padding:6px 12px;text-align:right;">0.68%</td>
+          <td style="padding:6px 12px;text-align:right;" class="down">-0.37%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0f0f0;">
+          <td style="padding:6px 12px;">2025-07-04</td>
+          <td style="padding:6px 12px;text-align:right;">86.0</td>
+          <td style="padding:6px 12px;text-align:right;">85.8</td>
+          <td style="padding:6px 12px;text-align:right;">87.2</td>
+          <td style="padding:6px 12px;text-align:right;">84.86</td>
+          <td style="padding:6px 12px;text-align:right;">25,225,745</td>
+          <td style="padding:6px 12px;text-align:right;">21.66</td>
+          <td style="padding:6px 12px;text-align:right;">1.27%</td>
+          <td style="padding:6px 12px;text-align:right;" class="up">+0.0%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="footer">
+  数据来源: 腾讯自选股 · 生成时间: 2026-07-04 · 投资有风险，决策需谨慎
+</div>
+
+<script>
+const dates = ["2025-07-04", "2025-07-07", "2025-07-08", "2025-07-09", "2025-07-10", "2025-07-11", "2025-07-14", "2025-07-15", "2025-07-16", "2025-07-17", "2025-07-18", "2025-07-21", "2025-07-22", "2025-07-23", "2025-07-24", "2025-07-25", "2025-07-28", "2025-07-29", "2025-07-30", "2025-07-31", "2025-08-01", "2025-08-04", "2025-08-05", "2025-08-06", "2025-08-07", "2025-08-08", "2025-08-11", "2025-08-12", "2025-08-13", "2025-08-14", "2025-08-15", "2025-08-18", "2025-08-19", "2025-08-20", "2025-08-21", "2025-08-22", "2025-08-25", "2025-08-26", "2025-08-27", "2025-08-28", "2025-08-29", "2025-09-09", "2025-09-10", "2025-09-11", "2025-09-12", "2025-09-15", "2025-09-16", "2025-09-17", "2025-09-18", "2025-09-19", "2025-09-22", "2025-09-23", "2025-09-24", "2025-09-25", "2025-09-26", "2025-09-29", "2025-09-30", "2025-10-09", "2025-10-10", "2025-10-13", "2025-10-14", "2025-10-15", "2025-10-16", "2025-10-17", "2025-10-20", "2025-10-21", "2025-10-22", "2025-10-23", "2025-10-24", "2025-10-27", "2025-10-28", "2025-10-29", "2025-10-30", "2025-10-31", "2025-11-03", "2025-11-04", "2025-11-05", "2025-11-06", "2025-11-07", "2025-11-10", "2025-11-11", "2025-11-12", "2025-11-13", "2025-11-14", "2025-11-17", "2025-11-18", "2025-11-19", "2025-11-20", "2025-11-21", "2025-11-24", "2025-11-25", "2025-11-26", "2025-11-27", "2025-11-28", "2025-12-01", "2025-12-02", "2025-12-03", "2025-12-04", "2025-12-05", "2025-12-08", "2025-12-09", "2025-12-10", "2025-12-11", "2025-12-12", "2025-12-15", "2025-12-16", "2025-12-17", "2025-12-18", "2025-12-19", "2025-12-22", "2025-12-23", "2025-12-24", "2025-12-25", "2025-12-26", "2025-12-29", "2025-12-30", "2025-12-31", "2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08", "2026-01-09", "2026-01-12", "2026-01-13", "2026-01-14", "2026-01-15", "2026-01-16", "2026-01-19", "2026-01-20", "2026-01-21", "2026-01-22", "2026-01-23", "2026-01-26", "2026-01-27", "2026-01-28", "2026-01-29", "2026-01-30", "2026-02-02", "2026-02-03", "2026-02-04", "2026-02-05", "2026-02-06", "2026-02-09", "2026-02-10", "2026-02-11", "2026-02-12", "2026-02-13", "2026-02-24", "2026-02-25", "2026-02-26", "2026-02-27", "2026-03-02", "2026-03-03", "2026-03-04", "2026-03-05", "2026-03-06", "2026-03-09", "2026-03-10", "2026-03-11", "2026-03-12", "2026-03-13", "2026-03-16", "2026-03-17", "2026-03-18", "2026-03-19", "2026-03-20", "2026-03-23", "2026-03-24", "2026-03-25", "2026-03-26", "2026-03-27", "2026-03-30", "2026-03-31", "2026-04-01", "2026-04-02", "2026-04-03", "2026-04-07", "2026-04-08", "2026-04-09", "2026-04-10", "2026-04-13", "2026-04-14", "2026-04-15", "2026-04-16", "2026-04-17", "2026-04-20", "2026-04-21", "2026-04-22", "2026-04-23", "2026-04-24", "2026-04-27", "2026-04-28", "2026-04-29", "2026-04-30", "2026-05-06", "2026-05-07", "2026-05-08", "2026-05-11", "2026-05-12", "2026-05-13", "2026-05-14", "2026-05-15", "2026-05-18", "2026-05-19", "2026-05-20", "2026-05-21", "2026-05-22", "2026-05-25", "2026-05-26", "2026-05-27", "2026-05-28", "2026-05-29", "2026-06-01", "2026-06-02", "2026-06-03", "2026-06-04", "2026-06-05", "2026-06-08", "2026-06-09", "2026-06-10", "2026-06-11", "2026-06-12", "2026-06-15", "2026-06-16", "2026-06-17", "2026-06-18", "2026-06-22", "2026-06-23", "2026-06-24", "2026-06-25", "2026-06-26", "2026-06-29", "2026-06-30", "2026-07-01", "2026-07-02", "2026-07-03"];
+const ohlcData = [[86.0, 85.8, 84.86, 87.2], [85.69, 85.48, 85.37, 86.86], [85.49, 86.74, 85.18, 86.85], [86.65, 85.85, 85.52, 86.86], [85.61, 85.67, 85.5, 86.17], [85.7, 88.16, 85.4, 89.34], [88.3, 87.52, 87.47, 88.49], [87.15, 87.89, 86.61, 87.95], [87.73, 87.12, 86.77, 88.2], [87.06, 88.79, 86.32, 89.0], [88.75, 88.51, 87.93, 89.13], [88.45, 89.02, 88.04, 89.52], [88.7, 89.08, 88.5, 90.55], [88.9, 89.39, 88.3, 90.19], [89.1, 91.75, 89.0, 92.9], [91.74, 93.47, 90.99, 93.68], [93.64, 92.18, 91.96, 93.69], [92.0, 92.17, 90.81, 92.63], [91.7, 90.36, 89.74, 91.83], [90.32, 89.5, 89.46, 92.75], [89.2, 88.29, 88.02, 90.33], [87.95, 90.07, 87.88, 90.63], [89.85, 90.0, 89.58, 90.58], [89.86, 90.78, 89.53, 91.0], [90.7, 90.59, 89.75, 91.7], [88.0, 86.66, 86.66, 88.5], [86.69, 86.96, 86.22, 87.18], [86.95, 88.52, 86.42, 90.1], [88.01, 88.66, 88.0, 89.23], [88.69, 89.46, 88.69, 92.58], [89.0, 91.84, 88.48, 93.3], [93.5, 92.31, 91.36, 95.17], [91.67, 89.35, 89.35, 92.48], [89.4, 92.28, 88.19, 92.49], [92.3, 91.05, 90.8, 94.11], [92.5, 103.97, 92.42, 105.0], [106.0, 103.17, 101.1, 109.24], [101.0, 100.93, 100.13, 102.57], [102.2, 101.51, 100.59, 106.69], [102.0, 119.22, 101.99, 119.22], [114.0, 114.76, 112.26, 116.0], [102.0, 102.99, 101.2, 108.65], [103.0, 103.91, 102.13, 105.96], [102.62, 110.28, 99.98, 112.8], [109.28, 108.42, 108.01, 112.49], [110.55, 108.66, 107.5, 112.55], [109.0, 109.78, 108.09, 111.86], [110.8, 117.39, 109.8, 120.8], [119.98, 122.15, 116.35, 127.49], [123.0, 121.34, 120.11, 127.4], [120.54, 128.92, 119.05, 129.83], [127.64, 128.51, 122.63, 129.33], [126.88, 134.98, 126.23, 137.98], [133.0, 134.11, 132.31, 137.8], [132.71, 132.27, 131.2, 135.95], [131.0, 136.02, 129.16, 136.02], [138.5, 140.13, 136.6, 142.0], [144.0, 138.91, 137.0, 153.0], [134.87, 127.95, 127.17, 134.94], [126.0, 136.47, 126.0, 136.48], [136.96, 127.2, 125.8, 137.8], [127.18, 129.56, 124.6, 129.73], [127.8, 127.3, 126.6, 130.28], [126.85, 121.98, 120.87, 127.32], [124.1, 122.63, 121.69, 125.18], [123.8, 127.19, 122.61, 127.85], [125.42, 126.81, 123.81, 129.27], [125.18, 128.3, 124.01, 128.5], [130.3, 134.06, 128.9, 134.8], [137.5, 134.5, 132.3, 137.5], [133.0, 132.69, 132.0, 135.8], [132.0, 133.0, 130.31, 134.53], [133.0, 128.55, 128.51, 133.0], [128.03, 124.18, 124.18, 128.7], [122.0, 120.21, 117.55, 122.6], [121.0, 119.88, 119.0, 122.66], [116.9, 119.78, 116.5, 121.1], [121.9, 124.85, 121.05, 125.99], [122.93, 122.11, 122.05, 124.18], [122.13, 120.01, 118.76, 122.95], [120.6, 117.73, 117.53, 121.47], [117.0, 119.63, 115.74, 119.8], [118.99, 123.1, 117.8, 123.33], [123.0, 118.18, 117.89, 125.5], [116.82, 117.63, 116.51, 119.29], [117.5, 117.96, 117.13, 120.18], [117.99, 116.28, 115.51, 118.49], [117.99, 116.78, 116.46, 118.29], [113.86, 113.0, 113.0, 116.08], [112.99, 111.51, 108.18, 113.5], [112.5, 111.68, 111.37, 113.96], [110.7, 112.71, 110.61, 113.9], [113.8, 112.71, 112.56, 116.8], [112.71, 113.6, 111.4, 114.11], [113.4, 114.4, 112.6, 114.68], [114.1, 113.0, 112.7, 114.19], [112.8, 111.62, 111.13, 113.69], [111.65, 114.73, 110.98, 114.73], [114.0, 114.18, 112.5, 114.88], [114.21, 117.2, 114.18, 118.0], [115.58, 116.32, 115.51, 117.9], [115.58, 116.31, 113.44, 116.59], [116.53, 113.61, 113.5, 117.14], [113.61, 116.8, 111.6, 117.42], [115.15, 113.01, 113.0, 116.5], [112.5, 110.7, 110.27, 113.35], [110.82, 113.29, 110.13, 113.9], [112.8, 112.8, 112.75, 115.72], [113.2, 113.63, 113.0, 115.48], [114.6, 120.45, 114.6, 121.44], [120.5, 119.9, 119.02, 121.58], [122.5, 123.41, 121.11, 124.38], [123.0, 123.08, 122.66, 125.99], [122.58, 122.1, 121.16, 124.79], [123.0, 122.5, 122.02, 125.65], [124.45, 125.28, 124.0, 126.69], [125.99, 122.83, 122.4, 126.2], [126.84, 129.95, 126.2, 130.17], [129.0, 131.84, 128.77, 134.2], [131.84, 129.98, 128.85, 132.82], [128.95, 130.15, 128.91, 134.68], [129.15, 128.88, 127.77, 130.01], [128.52, 127.66, 126.68, 129.62], [127.49, 123.63, 122.86, 128.15], [123.51, 124.49, 123.5, 127.6], [123.49, 124.44, 122.33, 125.5], [127.5, 126.99, 124.88, 128.82], [127.05, 125.29, 125.12, 128.5], [125.0, 122.18, 121.81, 125.5], [120.93, 127.19, 120.58, 128.89], [128.98, 126.8, 125.57, 130.82], [126.8, 124.96, 124.03, 127.37], [124.01, 121.92, 121.9, 125.88], [122.0, 124.05, 119.22, 125.74], [124.99, 128.55, 124.99, 128.99], [127.6, 122.4, 122.16, 127.81], [121.33, 122.97, 120.07, 124.94], [121.4, 117.06, 116.8, 122.59], [118.69, 116.03, 113.46, 118.84], [114.5, 114.84, 113.15, 114.99], [112.99, 111.8, 110.39, 114.5], [110.14, 112.7, 110.14, 114.6], [114.8, 114.93, 113.7, 115.07], [115.2, 116.2, 114.85, 116.9], [114.0, 115.01, 113.5, 116.14], [115.55, 116.58, 115.11, 117.18], [116.23, 116.93, 115.56, 117.98], [118.03, 115.82, 115.62, 118.18], [117.0, 116.13, 115.85, 117.5], [116.13, 116.65, 114.29, 117.23], [115.03, 115.0, 114.32, 115.87], [112.88, 112.53, 112.3, 114.2], [113.23, 108.31, 107.69, 114.75], [107.32, 106.69, 106.12, 109.7], [108.6, 106.9, 106.09, 109.26], [107.0, 106.5, 106.17, 108.34], [103.97, 105.14, 101.63, 105.79], [106.9, 107.28, 105.7, 107.75], [107.23, 107.1, 107.0, 108.8], [107.0, 106.01, 104.95, 108.55], [105.02, 107.06, 104.5, 107.83], [106.31, 108.6, 105.5, 110.32], [108.54, 106.02, 105.99, 108.58], [105.78, 106.6, 105.25, 106.88], [105.01, 105.96, 104.51, 107.69], [105.2, 102.18, 102.18, 105.72], [100.01, 98.04, 97.4, 101.99], [98.9, 99.25, 97.25, 99.37], [99.67, 99.99, 99.28, 100.94], [99.55, 96.88, 96.55, 99.7], [96.0, 97.5, 95.87, 98.39], [95.8, 95.83, 94.0, 96.19], [95.8, 94.05, 94.0, 97.4], [96.4, 96.33, 94.81, 96.7], [95.5, 93.2, 92.51, 95.79], [93.41, 91.78, 91.76, 93.94], [91.5, 95.62, 91.2, 96.99], [99.02, 101.18, 99.02, 101.54], [99.4, 99.72, 99.2, 101.2], [101.0, 101.01, 100.68, 102.79], [99.85, 100.64, 99.72, 102.8], [102.1, 101.52, 100.38, 102.28], [102.05, 103.91, 101.8, 106.1], [103.5, 104.18, 103.0, 105.0], [103.82, 105.23, 103.27, 107.3], [105.93, 107.96, 105.01, 108.6], [107.33, 107.46, 105.68, 108.15], [106.8, 107.87, 106.5, 108.08], [108.88, 105.98, 105.2, 109.12], [105.58, 110.96, 104.61, 113.25], [113.25, 116.58, 112.6, 117.69], [115.24, 114.0, 113.02, 117.64], [113.35, 112.47, 109.78, 113.82], [113.31, 118.73, 113.3, 119.88], [122.0, 123.1, 121.74, 128.12], [125.11, 125.34, 122.22, 127.48], [122.9, 120.31, 120.05, 123.19], [122.99, 122.52, 121.9, 124.57], [124.44, 121.98, 120.0, 125.44], [119.0, 121.86, 116.04, 122.5], [121.92, 117.9, 117.0, 124.04], [121.0, 119.02, 118.48, 125.0], [117.4, 117.62, 115.6, 120.34], [116.16, 118.82, 112.68, 118.88], [118.0, 133.81, 117.5, 136.63], [134.0, 127.22, 127.1, 137.63], [129.33, 131.33, 126.5, 132.18], [136.0, 156.0, 136.0, 157.6], [150.73, 149.18, 145.5, 154.44], [150.0, 146.22, 145.0, 153.52], [146.0, 153.7, 146.0, 159.05], [150.92, 139.91, 138.49, 152.38], [139.76, 132.44, 132.04, 140.8], [132.98, 132.48, 129.3, 135.5], [132.0, 134.0, 131.85, 138.75], [131.0, 134.88, 130.0, 137.57], [131.0, 127.4, 126.7, 134.75], [120.0, 121.92, 120.0, 124.28], [123.5, 127.3, 120.89, 128.03], [125.0, 125.34, 124.5, 131.18], [124.0, 127.4, 123.01, 129.08], [131.64, 124.88, 124.37, 134.87], [128.59, 130.52, 124.89, 131.0], [131.0, 130.14, 127.93, 134.34], [127.91, 134.7, 126.68, 134.88], [136.11, 140.7, 132.88, 144.63], [140.78, 145.59, 140.0, 148.0], [143.58, 141.7, 139.6, 148.3], [141.5, 151.53, 141.32, 156.35], [152.0, 156.86, 151.0, 158.66], [153.7, 148.76, 146.5, 156.22], [147.8, 151.0, 141.0, 152.99], [152.05, 158.82, 150.0, 160.66], [160.19, 154.48, 152.31, 166.88], [146.5, 144.1, 141.26, 151.69], [144.89, 140.31, 140.2, 146.45]];
+const volData = [25225745, 13534928, 21766848, 18310200, 17563946, 46992238, 18983136, 20617316, 19670851, 28792216, 21995993, 22271915, 29742068, 31654941, 52232453, 44212479, 34264005, 29414208, 31001859, 46198852, 27414033, 28605760, 19567940, 26779787, 31525994, 58473050, 27919314, 55155240, 38430442, 74149226, 69049946, 83342313, 74465214, 85874556, 60682605, 206194809, 176063698, 85607409, 142262071, 242032511, 163967037, 157469570, 103992570, 146750166, 115902204, 94683618, 86625924, 152847561, 193156778, 144910623, 158828147, 144127353, 146094753, 103258321, 91244519, 102720723, 98622900, 166284110, 161742076, 140299486, 132100403, 80798726, 61231062, 82052898, 57123935, 78415088, 65395411, 63426402, 102446621, 101264304, 69518945, 68846074, 69286397, 69166889, 74770927, 47738417, 48501600, 73150765, 38229214, 39583271, 34253008, 45701552, 54988853, 77529352, 42177341, 47391508, 41511956, 34470285, 46135862, 55790863, 40722382, 41955357, 52343112, 30866384, 32764004, 23777182, 24541359, 38755196, 35265366, 50835977, 37138445, 31571473, 30310896, 58499804, 34241746, 32337953, 34389272, 31470029, 27261250, 81011369, 48360142, 62956098, 47180958, 40239799, 50683161, 60495831, 41158685, 91139404, 73069695, 59804086, 61691881, 51127488, 56393564, 65207280, 64968391, 55660423, 75651257, 47753702, 50869359, 97052521, 64809463, 49063104, 50256650, 65526157, 99458326, 71564935, 52771906, 59669081, 56176952, 35139347, 44644765, 40822691, 32101810, 34043651, 34533673, 33362254, 34368740, 27615568, 27552856, 32702183, 27930878, 34978475, 54098700, 32274958, 35353181, 34048616, 39355967, 31832190, 27998297, 28881977, 34163326, 42255497, 29571804, 26334592, 37865595, 38129475, 50667126, 33680326, 32130643, 31319889, 28087527, 32887003, 29383903, 32564808, 29382832, 21646163, 45824231, 54469712, 31071653, 40630514, 35188522, 37091059, 70483900, 39372135, 50375527, 54770262, 37258425, 37521674, 44149101, 91070363, 97029586, 62500730, 51488254, 101838285, 129294051, 84277403, 70861810, 81485972, 81773234, 95495148, 79065015, 132810054, 74896919, 84026978, 224880056, 154677671, 119947788, 252180226, 179924241, 123498375, 160823175, 153681264, 100884914, 92368820, 99212745, 77852688, 93457433, 78122559, 76966277, 66909414, 62627599, 81743729, 72860409, 74558301, 96356212, 124493714, 106096058, 91820109, 141162383, 118610237, 107615543, 102740101, 106679541, 114677718, 94902364, 77041178];
+const amountData = [21.66, 11.62, 18.76, 15.78, 15.07, 41.28, 16.68, 18.0, 17.21, 25.36, 19.48, 19.84, 26.63, 28.32, 47.79, 40.76, 31.68, 27.0, 28.16, 41.87, 24.4, 25.69, 17.62, 24.19, 28.6, 50.99, 24.24, 48.71, 34.06, 67.42, 62.88, 77.5, 67.63, 77.56, 55.94, 203.23, 183.49, 86.64, 147.62, 271.19, 187.11, 164.82, 108.23, 157.76, 127.3, 103.96, 95.01, 178.61, 234.95, 179.44, 198.59, 181.2, 194.98, 139.53, 121.82, 136.28, 137.94, 242.49, 210.74, 186.43, 173.22, 102.84, 78.41, 100.97, 70.6, 98.88, 82.65, 80.38, 135.49, 136.23, 92.99, 91.11, 90.19, 86.92, 89.4, 57.7, 57.53, 90.61, 46.94, 47.49, 40.74, 54.05, 66.38, 94.33, 49.62, 56.3, 48.49, 40.46, 52.65, 61.59, 45.84, 47.31, 60.13, 34.87, 37.25, 26.95, 27.57, 43.92, 40.16, 59.45, 43.34, 36.25, 34.88, 67.35, 39.34, 36.06, 38.49, 35.83, 31.07, 96.22, 58.24, 77.45, 58.54, 49.38, 62.8, 75.82, 50.83, 117.43, 96.24, 77.84, 81.45, 65.82, 72.02, 81.54, 81.55, 68.95, 95.98, 60.24, 62.62, 122.95, 82.69, 61.3, 61.85, 80.23, 126.44, 88.97, 64.69, 71.05, 65.0, 40.05, 49.83, 45.98, 36.76, 39.49, 39.55, 38.81, 40.21, 32.18, 32.15, 37.88, 32.14, 39.53, 59.77, 34.71, 38.03, 36.48, 40.66, 34.0, 30.17, 30.75, 36.42, 45.59, 31.73, 27.95, 40.02, 39.6, 50.41, 33.15, 32.15, 30.68, 27.38, 31.3, 28.09, 31.22, 27.6, 20.04, 43.41, 54.58, 31.11, 41.31, 35.55, 37.61, 73.37, 40.93, 53.13, 58.72, 39.76, 40.23, 47.25, 99.8, 112.5, 72.1, 57.5, 119.12, 161.77, 104.83, 85.96, 100.17, 100.19, 113.74, 94.51, 161.53, 88.55, 97.14, 289.97, 206.02, 155.17, 372.54, 267.87, 184.74, 248.22, 221.38, 136.45, 122.56, 134.88, 104.93, 121.5, 95.46, 96.08, 85.11, 79.36, 105.76, 94.05, 97.39, 126.99, 172.89, 152.51, 132.12, 211.61, 184.71, 161.72, 151.58, 166.8, 183.28, 139.43, 110.12];
+const ma5Data = [null, null, null, null, 85.91, 86.38, 86.79, 87.02, 87.27, 87.9, 87.97, 88.27, 88.5, 88.96, 89.55, 90.54, 91.17, 91.79, 91.99, 91.54, 90.5, 90.08, 89.64, 89.73, 89.95, 89.62, 89.0, 88.7, 88.28, 88.05, 89.09, 90.16, 90.32, 91.05, 91.37, 93.79, 95.96, 98.28, 100.13, 105.76, 107.92, 107.88, 108.48, 110.23, 108.07, 106.85, 108.21, 110.91, 113.28, 115.86, 119.92, 123.66, 127.18, 129.57, 131.76, 133.18, 135.5, 136.29, 135.06, 135.9, 134.13, 132.02, 129.7, 128.5, 125.73, 125.73, 125.18, 125.38, 127.8, 130.17, 131.27, 132.51, 132.56, 130.58, 127.73, 125.16, 122.52, 121.78, 121.37, 121.33, 120.9, 120.87, 120.52, 119.73, 119.25, 119.3, 118.63, 117.37, 116.33, 115.11, 113.85, 113.14, 112.32, 112.44, 113.02, 113.28, 113.07, 113.47, 113.59, 114.15, 114.81, 115.75, 115.52, 116.05, 115.21, 114.09, 113.48, 113.32, 112.69, 114.17, 116.01, 118.04, 120.09, 121.79, 122.2, 123.27, 123.16, 124.53, 126.48, 127.98, 128.95, 130.16, 129.7, 128.06, 126.96, 125.82, 125.44, 124.97, 124.68, 125.22, 125.69, 125.28, 124.61, 124.98, 125.26, 124.38, 123.98, 123.01, 121.4, 118.66, 116.54, 114.49, 114.06, 114.09, 114.13, 115.08, 115.93, 116.11, 116.09, 116.42, 116.11, 115.23, 113.72, 111.84, 109.89, 108.19, 106.71, 106.5, 106.58, 106.41, 106.52, 107.21, 106.96, 106.86, 106.85, 105.87, 103.76, 102.41, 101.08, 99.27, 98.33, 97.89, 96.85, 96.12, 95.38, 94.24, 94.2, 95.62, 96.3, 97.86, 99.63, 100.81, 101.36, 102.25, 103.1, 104.56, 105.75, 106.54, 106.9, 108.05, 109.77, 111.08, 112.0, 114.55, 116.98, 118.73, 119.99, 122.0, 122.65, 122.4, 120.91, 120.66, 119.68, 119.04, 121.43, 123.3, 125.76, 133.44, 139.51, 141.99, 147.29, 149.0, 144.29, 140.95, 138.51, 134.74, 132.24, 130.14, 129.1, 127.37, 125.87, 125.37, 127.09, 127.66, 129.53, 132.19, 136.33, 138.57, 142.84, 147.28, 148.89, 149.97, 153.39, 153.98, 151.43, 149.74];
+const ma10Data = [null, null, null, null, null, null, null, null, null, 86.9, 87.17, 87.53, 87.76, 88.11, 88.72, 89.25, 89.72, 90.15, 90.47, 90.54, 90.52, 90.63, 90.72, 90.86, 90.74, 90.06, 89.54, 89.17, 89.0, 89.0, 89.35, 89.58, 89.51, 89.66, 89.71, 91.44, 93.06, 94.3, 95.59, 98.56, 100.85, 101.92, 103.38, 105.18, 106.92, 107.38, 108.05, 109.69, 111.76, 111.97, 113.38, 115.94, 119.04, 121.43, 123.81, 126.55, 129.58, 131.73, 132.31, 133.83, 133.66, 133.76, 132.99, 131.78, 130.81, 129.93, 128.6, 127.54, 128.15, 127.95, 128.5, 128.85, 128.97, 129.19, 128.95, 128.22, 127.52, 127.17, 125.97, 124.53, 123.03, 121.69, 121.15, 120.55, 120.29, 120.1, 119.75, 118.94, 118.03, 117.18, 116.58, 115.88, 114.84, 114.39, 114.06, 113.57, 113.1, 112.9, 113.01, 113.58, 114.05, 114.41, 114.5, 114.82, 114.68, 114.45, 114.62, 114.42, 114.37, 114.69, 115.05, 115.76, 116.71, 117.24, 118.19, 119.64, 120.6, 122.31, 124.13, 125.09, 126.11, 126.66, 127.12, 127.27, 127.47, 127.38, 127.8, 127.33, 126.37, 126.09, 125.75, 125.36, 124.79, 124.83, 125.24, 125.03, 124.63, 123.81, 123.19, 121.96, 120.46, 119.23, 118.53, 117.75, 116.39, 115.81, 115.21, 115.08, 115.09, 115.28, 115.59, 115.58, 114.92, 113.97, 113.15, 112.15, 110.97, 110.11, 109.21, 108.15, 107.35, 106.96, 106.73, 106.72, 106.63, 106.2, 105.48, 104.68, 103.97, 103.06, 102.1, 100.83, 99.63, 98.6, 97.33, 96.28, 96.04, 96.24, 96.21, 96.62, 96.94, 97.5, 98.49, 99.28, 100.48, 102.1, 103.28, 103.95, 104.58, 105.57, 107.17, 108.41, 109.27, 110.72, 112.51, 114.25, 115.53, 117.0, 118.6, 119.69, 119.82, 120.32, 120.84, 120.85, 121.92, 122.11, 123.21, 126.56, 129.28, 131.71, 135.29, 137.38, 138.86, 140.23, 140.25, 141.01, 140.62, 137.21, 135.03, 132.94, 130.31, 128.8, 128.61, 128.38, 128.45, 129.03, 130.85, 132.83, 135.25, 138.4, 140.54, 143.15, 145.98, 148.41, 149.35, 149.31];
+const ma20Data = [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 88.72, 88.85, 89.08, 89.24, 89.49, 89.73, 89.66, 89.63, 89.66, 89.74, 89.77, 89.94, 90.1, 90.12, 90.26, 90.22, 90.75, 91.3, 91.74, 92.3, 93.78, 95.1, 95.75, 96.45, 97.42, 98.31, 99.41, 100.55, 102.0, 103.67, 105.27, 107.12, 108.93, 111.21, 113.3, 115.36, 116.97, 118.81, 120.71, 122.03, 122.9, 123.52, 124.85, 126.02, 126.6, 127.31, 128.24, 129.09, 129.64, 130.23, 130.89, 131.08, 131.3, 130.98, 130.48, 129.88, 129.07, 128.06, 127.35, 127.06, 126.24, 125.77, 125.27, 125.06, 124.87, 124.62, 124.16, 123.63, 123.06, 122.0, 120.85, 119.8, 118.79, 118.0, 117.47, 117.18, 116.83, 116.42, 115.92, 115.52, 115.38, 115.31, 115.15, 114.67, 114.6, 114.37, 114.01, 113.86, 113.66, 113.69, 114.14, 114.55, 115.08, 115.6, 116.03, 116.43, 117.05, 117.61, 118.37, 119.25, 119.89, 120.58, 121.21, 121.91, 122.25, 122.83, 123.51, 124.2, 124.82, 125.25, 125.59, 125.93, 126.01, 125.95, 126.05, 126.35, 126.21, 126.22, 125.57, 124.78, 124.02, 123.11, 122.3, 121.66, 121.29, 120.82, 120.42, 119.92, 119.45, 119.14, 118.62, 118.03, 117.41, 116.72, 115.86, 114.77, 113.98, 113.09, 112.6, 112.15, 111.71, 111.47, 111.27, 110.82, 110.34, 109.89, 109.17, 108.23, 107.4, 106.59, 105.6, 104.73, 103.89, 103.18, 102.66, 101.98, 101.24, 100.76, 100.46, 100.09, 99.84, 99.52, 99.16, 99.06, 98.94, 98.9, 99.19, 99.66, 100.09, 100.39, 101.1, 102.05, 102.96, 103.88, 105.0, 106.5, 108.17, 109.41, 110.47, 111.59, 112.63, 113.49, 114.37, 115.05, 115.79, 117.21, 118.18, 119.37, 121.78, 123.94, 125.7, 127.56, 128.85, 129.85, 130.54, 131.08, 131.56, 131.91, 131.88, 132.15, 132.32, 132.8, 133.09, 133.74, 134.3, 134.35, 135.02, 135.73, 135.02, 135.14, 135.67, 135.42, 135.98, 137.3, 138.4, 138.9, 139.17];
+
+// Color config: 红涨绿跌 (中国习惯)
+const upColor = '#ef232a';
+const downColor = '#14b143';
+
+// ---- K-line Chart ----
+(function(){
+  const dom = document.getElementById('chart-kline');
+  if (!dom) return;
+  const chart = echarts.init(dom);
+  chart.setOption({
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'cross' },
+      formatter: function(params) {
+        let html = '<b>' + params[0].axisValue + '</b><br/>';
+        params.forEach(function(p) {
+          if (p.seriesName === '日K') {
+            let vals = p.data;
+            if (vals && vals.length >= 4) {
+              let change = vals[2] ? ((vals[1]-vals[2])/vals[2]*100).toFixed(2) : '';
+              html += '开盘: ' + vals[1] + '<br/>收盘: ' + vals[2] + '<br/>最高: ' + vals[3] + '<br/>最低: ' + vals[4] + '<br/>涨跌幅: ' + change + '%<br/>';
+            }
+          } else if (p.seriesName && p.seriesName.indexOf('MA') !== -1) {
+            html += p.marker + p.seriesName + ': ' + p.data + '<br/>';
+          }
+        });
+        return html;
+      }
+    },
+    legend: {
+      data: ['日K', 'MA5', 'MA10', 'MA20'],
+      top: 8,
+      left: 'center',
+      textStyle: { fontSize: 12 }
+    },
+    grid: { left: '8%', right: '3%', top: '14%', bottom: '8%' },
+    xAxis: {
+      type: 'category',
+      data: dates,
+      axisLabel: { rotate: 45, fontSize: 10, color: '#999' },
+      axisLine: { lineStyle: { color: '#ddd' } },
+      splitLine: { show: false }
+    },
+    yAxis: {
+      scale: true,
+      splitLine: { lineStyle: { color: '#f0f0f0' } },
+      axisLabel: { color: '#999' }
+    },
+    dataZoom: [
+      { type: 'inside', start: 60, end: 100 },
+      { type: 'slider', start: 60, end: 100, height: 24, bottom: 4 }
+    ],
+    series: [
+      {
+        name: '日K',
+        type: 'candlestick',
+        data: ohlcData.map(function(d) { return [d[0], d[1], d[3], d[2]]; }),
+        itemStyle: {
+          color: upColor,
+          color0: downColor,
+          borderColor: upColor,
+          borderColor0: downColor
+        }
+      },
+      { name: 'MA5',  type: 'line', data: ma5Data,  symbol: 'none', smooth: true, lineStyle: { width: 1, color: '#f5a623' } },
+      { name: 'MA10', type: 'line', data: ma10Data, symbol: 'none', smooth: true, lineStyle: { width: 1, color: '#4a90d9' } },
+      { name: 'MA20', type: 'line', data: ma20Data, symbol: 'none', smooth: true, lineStyle: { width: 1, color: '#9013fe' } }
+    ]
+  });
+  window.addEventListener('resize', function() { chart.resize(); });
+})();
+
+// ---- Volume Chart ----
+(function(){
+  const dom = document.getElementById('chart-volume');
+  if (!dom) return;
+  const chart = echarts.init(dom);
+  // Color bars based on price change
+  const volColors = [];
+  for (let i = 0; i < ohlcData.length; i++) {
+    let d = ohlcData[i];
+    if (i === 0) {
+      volColors.push(d[0] <= d[1] ? upColor : downColor);
+    } else {
+      let prev = ohlcData[i-1];
+      volColors.push(prev[1] <= d[1] ? upColor : downColor);
+    }
+  }
+
+  chart.setOption({
+    tooltip: {
+      trigger: 'axis',
+      formatter: function(params) {
+        let p = params[0];
+        let vol = p.data;
+        let volStr = vol >= 1e8 ? (vol/1e8).toFixed(2) + '亿' : (vol/1e4).toFixed(0) + '万';
+        return p.axisValue + '<br/>成交量: ' + volStr + '股';
+      }
+    },
+    legend: { data: ['成交量'], top: 4, left: 'center', textStyle: { fontSize: 12 } },
+    grid: { left: '8%', right: '3%', top: '16%', bottom: '8%' },
+    xAxis: {
+      type: 'category',
+      data: dates,
+      axisLabel: { show: false },
+      axisLine: { lineStyle: { color: '#ddd' } }
+    },
+    yAxis: {
+      scale: true,
+      splitLine: { lineStyle: { color: '#f0f0f0' } },
+      axisLabel: {
+        color: '#999',
+        formatter: function(v) { return v >= 1e8 ? (v/1e8).toFixed(1) + '亿' : (v/1e4).toFixed(0) + '万'; }
+      }
+    },
+    dataZoom: [
+      { type: 'inside', start: 60, end: 100 },
+      { type: 'slider', start: 60, end: 100, height: 24, bottom: 4 }
+    ],
+    series: [{
+      name: '成交量',
+      type: 'bar',
+      data: volData,
+      itemStyle: {
+        color: function(params) { return volColors[params.dataIndex] || '#999'; }
+      }
+    }]
+  });
+  window.addEventListener('resize', function() { chart.resize(); });
+})();
+
+// ---- Amount Chart ----
+(function(){
+  const dom = document.getElementById('chart-amount');
+  if (!dom) return;
+  const chart = echarts.init(dom);
+  chart.setOption({
+    tooltip: {
+      trigger: 'axis',
+      formatter: function(params) {
+        return params[0].axisValue + '<br/>成交额: ' + params[0].data + '亿';
+      }
+    },
+    legend: { data: ['成交额'], top: 4, left: 'center', textStyle: { fontSize: 12 } },
+    grid: { left: '8%', right: '3%', top: '16%', bottom: '8%' },
+    xAxis: {
+      type: 'category',
+      data: dates,
+      axisLabel: { show: false },
+      axisLine: { lineStyle: { color: '#ddd' } }
+    },
+    yAxis: {
+      scale: true,
+      splitLine: { lineStyle: { color: '#f0f0f0' } },
+      axisLabel: { color: '#999', formatter: '{value}亿' }
+    },
+    dataZoom: [
+      { type: 'inside', start: 60, end: 100 },
+      { type: 'slider', start: 60, end: 100, height: 24, bottom: 4 }
+    ],
+    series: [{
+      name: '成交额',
+      type: 'line',
+      data: amountData,
+      symbol: 'none',
+      smooth: true,
+      areaStyle: { color: 'rgba(15,51,96,0.08)' },
+      lineStyle: { color: '#0f3460', width: 1.5 }
+    }]
+  });
+  window.addEventListener('resize', function() { chart.resize(); });
+})();
+
+// ---- Tab Switch ----
+function switchTab(tab) {{
+  document.getElementById('tab-kline').style.display = tab === 'kline' ? 'block' : 'none';
+  document.getElementById('tab-table').style.display = tab === 'table' ? 'block' : 'none';
+  var tabs = document.querySelectorAll('.tab');
+  tabs.forEach(function(t) {{ t.classList.remove('active'); }});
+  if (tab === 'kline') tabs[0].classList.add('active');
+  else tabs[1].classList.add('active');
+  // Resize charts when switching back
+  if (tab === 'kline') {{
+    setTimeout(function() {{
+      ['chart-kline','chart-volume','chart-amount'].forEach(function(id) {{
+        var c = document.getElementById(id);
+        if (c) {{
+          var inst = echarts.getInstanceByDom(c);
+          if (inst) inst.resize();
+        }}
+      }});
+    }}, 50);
+  }}
+}}
+</script>
+</body>
+</html>
